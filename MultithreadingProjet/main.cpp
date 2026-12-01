@@ -3,6 +3,8 @@
 #include <string>
 #include <sstream>
 
+#include "Logger.h"
+
 int main()
 {
 	std::string commande;
