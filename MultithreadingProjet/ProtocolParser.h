@@ -2,7 +2,8 @@
 
 #include <cstdint>
 
-class AIController;
+#include "AIController.h"
+
 struct SearchConfig;
 
 enum ECommand
@@ -15,8 +16,11 @@ enum ECommand
 class ProtocolParser
 {
 public:
+	ProtocolParser(AIController* ai);
+	~ProtocolParser();
 	void ReadCommand();
 
 private:
-	void InterpreteCommand(AIController& ai,ECommand command, char typeOfShot, uint8_t x, uint8_t y);
+	AIController* m_aiController;
+	void InterpreteCommand(AIController* ai,ECommand command, uint8_t element1 , uint32_t element2 = 0, char typeOfShot = '0');
 };

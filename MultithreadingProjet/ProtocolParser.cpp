@@ -5,6 +5,19 @@
 #include <iostream>
 #include <cstdint>
 
+ProtocolParser::ProtocolParser(AIController* ai)
+{
+	m_aiController = ai;
+}
+
+ProtocolParser::~ProtocolParser()
+{
+	if (m_aiController != nullptr)
+	{
+		delete m_aiController;
+	}
+}
+
 void ProtocolParser::ReadCommand()
 {
 	std::string commande;
@@ -29,46 +42,37 @@ void ProtocolParser::ReadCommand()
 		stream >> command;
 
 		if (command == "init") {
+			int tempCores, tempX, tempY;
 			stream >> nbCores >> budget;
+			InterpreteCommand(m_aiController, Init, nbCores, budget);
 			//Délai de 1 seconde
 		}
 		else if (command == "start") {
 			stream >> id;
-
-			if (id == 1)
-			{
-				std::cin >> tEnemy >> xEnemy >> yEnemy;
-			}
-			else
-			{
-				tPlayer = 'P';
-				xPlayer = 1;
-				yPlayer = 1;
-
-				std::cout << tPlayer << xPlayer << yPlayer << std::endl;
-			}
+			InterpreteCommand(m_aiController, Start, id);
 		}
 		else if (command == "move") {
-			std::cin >> tEnemy >> xEnemy >> yEnemy;
+			stream >> tEnemy >> xEnemy >> yEnemy;
+			InterpreteCommand(m_aiController, Move, tEnemy, xEnemy, yEnemy);
 		}
 	}
 }
 
-void ProtocolParser::InterpreteCommand(AIController& ai, ECommand command, char typeOfShot, uint8_t x, uint8_t y)
+void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, uint8_t element1, uint32_t element2, char typeOfShot)
 {
 	switch (command)
 	{
-		case ECommand::Init:
-
+		case Init:
+			ai->SetAIConfig({ element1, element2 });
 			break;
-		case ECommand::Start:
-
+		case Start:
+			ai->SetId(element1);
 			break;
-		case ECommand::Move:
-
+		case Move:
+			ai->Move(typeOfShot, element1, static_cast<uint8_t>(element2));
 			break;
 		default :
-			//LOG
+			LOG_WARNING("Commande fournit incorrecte.");
 			break;
 	}
 }
