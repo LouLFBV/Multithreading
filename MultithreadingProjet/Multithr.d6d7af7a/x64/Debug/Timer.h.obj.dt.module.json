@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Multithr.d6d7af7a\\x64\\Debug\\Timer.obj",
+            "outputs": [
+                "Multithr.d6d7af7a\\x64\\Debug\\Timer.h.obj.dt.module.json",
+                "Multithr.d6d7af7a\\x64\\Debug\\Timer.h.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

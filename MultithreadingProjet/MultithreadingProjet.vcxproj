@@ -139,7 +139,59 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AIController.cpp" />
+    <ClCompile Include="GameRules.cpp" />
+    <ClCompile Include="GameState.cpp" />
+    <ClCompile Include="Logger.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="MCTSBackpropagation.cpp" />
+    <ClCompile Include="MCTSEngine.cpp" />
+    <ClCompile Include="MCTSExpansion.cpp" />
+    <ClCompile Include="MCTSManager.cpp" />
+    <ClCompile Include="MCTSNode.cpp" />
+    <ClCompile Include="MCTSSelection.cpp" />
+    <ClCompile Include="MCTSSimulation.cpp" />
+    <ClCompile Include="MCTSWorker.cpp" />
+    <ClCompile Include="MemoryPool.cpp" />
+    <ClCompile Include="Move.cpp" />
+    <ClCompile Include="MoveGenerator.cpp" />
+    <ClCompile Include="Pathfinding.cpp" />
+    <ClCompile Include="ProtocolParser.cpp" />
+    <ClCompile Include="ProtocolWriter.cpp" />
+    <ClCompile Include="SearchConfig.cpp" />
+    <ClCompile Include="SearchContext.cpp" />
+    <ClCompile Include="Statistics.cpp" />
+    <ClCompile Include="ThreadPool.cpp" />
+    <ClCompile Include="Timer.cpp" />
+    <ClCompile Include="TranspositionTable.cpp" />
+    <ClCompile Include="ZobristHasher.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AIController.h" />
+    <ClInclude Include="GameRules.h" />
+    <ClInclude Include="GameState.h" />
+    <ClInclude Include="Logger.h" />
+    <ClInclude Include="MCTSBackpropagation.h" />
+    <ClInclude Include="MCTSEngine.h" />
+    <ClInclude Include="MCTSExpansion.h" />
+    <ClInclude Include="MCTSManager.h" />
+    <ClInclude Include="MCTSNode.h" />
+    <ClInclude Include="MCTSSelection.h" />
+    <ClInclude Include="MCTSSimulation.h" />
+    <ClInclude Include="MCTSWorker.h" />
+    <ClInclude Include="MemoryPool.h" />
+    <ClInclude Include="Move.h" />
+    <ClInclude Include="MoveGenerator.h" />
+    <ClInclude Include="Pathfinding.h" />
+    <ClInclude Include="ProtocolParser.h" />
+    <ClInclude Include="ProtocolWriter.h" />
+    <ClInclude Include="SearchConfig.h" />
+    <ClInclude Include="SearchContext.h" />
+    <ClInclude Include="Statistics.h" />
+    <ClInclude Include="ThreadPool.h" />
+    <ClInclude Include="Timer.h" />
+    <ClInclude Include="TranspositionTable.h" />
+    <ClInclude Include="ZobristHasher.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

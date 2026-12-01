@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Multithr.d6d7af7a\\x64\\Debug\\ProtocolWriter.obj",
+            "outputs": [
+                "Multithr.d6d7af7a\\x64\\Debug\\ProtocolWriter.cpp.obj.dt.module.json",
+                "Multithr.d6d7af7a\\x64\\Debug\\ProtocolWriter.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="MultithreadingProjet.vcxproj" />
+  <Project Path="MultithreadingProjet.vcxproj" Id="d6d7af7a-5030-4dae-95f3-f14dbed3237f" />
 </Solution>
