@@ -1,5 +1,6 @@
 #include "ProtocolParser.h"
 #include "Logger.h"
+#include "Move.h"
 
 #include <sstream>
 #include <iostream>
@@ -18,7 +19,7 @@ ProtocolParser::~ProtocolParser()
 	}
 }
 
-void ProtocolParser::ReadCommand()
+void ProtocolParser::ReadCommand() const noexcept
 {
 	std::string commande;
 	uint8_t nbCores = 4;
@@ -44,32 +45,48 @@ void ProtocolParser::ReadCommand()
 		if (command == "init") {
 			int tempCores, tempX, tempY;
 			stream >> nbCores >> budget;
-			InterpreteCommand(m_aiController, Init, nbCores, budget);
+			InterpreteCommand(m_aiController, ECommand::Init, nbCores, budget);
 			//Délai de 1 seconde
 		}
 		else if (command == "start") {
 			stream >> id;
-			InterpreteCommand(m_aiController, Start, id);
+			InterpreteCommand(m_aiController, ECommand::Start, id);
 		}
 		else if (command == "move") {
 			stream >> tEnemy >> xEnemy >> yEnemy;
-			InterpreteCommand(m_aiController, Move, tEnemy, xEnemy, yEnemy);
+			InterpreteCommand(m_aiController, ECommand::Move, tEnemy, xEnemy, yEnemy);
 		}
 	}
 }
 
-void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, uint8_t element1, uint32_t element2, char typeOfShot)
+void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, uint8_t element1, uint32_t element2, char typeOfShot) const noexcept
 {
 	switch (command)
 	{
-		case Init:
+		case ECommand::Init:
 			ai->SetAIConfig({ element1, element2 });
 			break;
-		case Start:
+		case ECommand::Start:
 			ai->SetId(element1);
 			break;
-		case Move:
-			ai->MoveAction(typeOfShot, element1, static_cast<uint8_t>(element2));
+		case ECommand::Move:
+			EMoveType nextMove;
+			switch (typeOfShot)
+			{
+			case 'P':
+				nextMove = EMoveType::MovePawn;
+				break;
+			case 'H':
+				nextMove = EMoveType::HorizontalWall;
+				break;
+			case 'V':
+				nextMove = EMoveType::VerticalWall;
+				break;
+			default:
+				LOG_ERROR("Type de coup invalide !");
+				return;
+			}
+			ai->MoveAction({ nextMove, element1, static_cast<std::uint8_t>(element2) });
 			break;
 		default :
 			LOG_WARNING("Commande fournit incorrecte.");

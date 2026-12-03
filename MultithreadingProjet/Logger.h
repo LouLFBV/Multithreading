@@ -13,7 +13,7 @@ enum class ELogLevel : std::uint8_t
 class Logger
 {
 public:
-	static void PrintLog(const std::string& log, ELogLevel logLevel);
+	static void PrintLog(const std::string& log, ELogLevel logLevel) noexcept;
 };
 
 #define LOG_INFO(log)  Logger::PrintLog(log, ELogLevel::INFO)

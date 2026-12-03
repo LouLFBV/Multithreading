@@ -6,7 +6,7 @@
 
 struct SearchConfig;
 
-enum ECommand
+enum class ECommand : std::uint8_t
 {
 	Init,
 	Start,
@@ -18,9 +18,10 @@ class ProtocolParser
 public:
 	ProtocolParser(AIController* ai);
 	~ProtocolParser();
-	void ReadCommand();
+	void ReadCommand() const noexcept;
 
 private:
 	AIController* m_aiController;
-	void InterpreteCommand(AIController* ai,ECommand command, uint8_t element1 , uint32_t element2 = 0, char typeOfShot = '0');
+
+	void InterpreteCommand(AIController* ai,ECommand command, std::uint8_t element1 , std::uint32_t element2 = 0, char typeOfShot = '0') const noexcept;
 };

@@ -3,7 +3,7 @@
 #include <iostream>
 #include <string>
 
-void Logger::PrintLog(const std::string& log, ELogLevel logLevel)
+void Logger::PrintLog(const std::string& log, ELogLevel logLevel) noexcept
 {
 	std::string logLevelString = "";
 	switch (logLevel)
