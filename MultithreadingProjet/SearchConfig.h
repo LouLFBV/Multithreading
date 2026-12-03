@@ -4,9 +4,9 @@
 
 struct SearchConfig
 {
-	[[nodiscard]] SearchConfig(uint8_t newNbCores, uint32_t newBudget);
+	[[nodiscard]] SearchConfig(std::uint8_t newNbCores, std::uint32_t newBudget);
 	[[nodiscard]] SearchConfig();
 
-	uint8_t nbCores;
-	uint32_t budget;
+	std::uint8_t nbCores;
+	std::uint32_t budget;
 };

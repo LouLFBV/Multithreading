@@ -11,7 +11,7 @@ public:
 	static void Reset() noexcept;
 
 	[[nodiscard]] static double GetElapsedSeconds() noexcept;
-	[[nodiscard]] static uint64_t GetElapsedMilliseconds() noexcept;
+	[[nodiscard]] static std::uint64_t GetElapsedMilliseconds() noexcept;
 
 	[[nodiscard]] static bool HaveExpired(const uint32_t budgetMs) noexcept;
 

@@ -69,7 +69,7 @@ void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, uint8
 			ai->SetId(element1);
 			break;
 		case Move:
-			ai->Move(typeOfShot, element1, static_cast<uint8_t>(element2));
+			ai->MoveAction(typeOfShot, element1, static_cast<uint8_t>(element2));
 			break;
 		default :
 			LOG_WARNING("Commande fournit incorrecte.");

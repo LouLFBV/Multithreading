@@ -6,7 +6,17 @@
 #include <cstdint>
 #include <chrono>
 
-void AIController::MoveAction(Move newMove)
+void AIController::SetAIConfig(SearchConfig newConfig) noexcept
+{
+	m_aiConfig = newConfig;
+}
+
+void AIController::SetId(std::uint8_t newId) noexcept
+{
+	m_aiId = newId;
+}
+
+void AIController::MoveAction(Move newMove) noexcept
 {
 	switch (newMove.GetMoveType())
 	{
@@ -25,7 +35,7 @@ void AIController::MoveAction(Move newMove)
 	}
 }
 
-Move AIController::Analyze()
+const Move AIController::Analyze() noexcept
 {
 	Move result;
 	m_searchStartTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -36,24 +46,13 @@ Move AIController::Analyze()
 	return result;
 }
 
-void AIController::AIMove(Move newMove)
+void AIController::AIMove(Move newMove) noexcept
 {
 	LOG_INFO("L'IA joue !");
 	MoveAction(newMove);
 }
 
-void AIController::AIProcess()
+void AIController::AIProcess() noexcept
 {
 	AIMove(Analyze());
-}
-
-
-void AIController::SetAIConfig(SearchConfig newSearchConfig) noexcept
-{
-	m_aiConfig = newSearchConfig;
-}
-
-void AIController::SetId(uint8_t newId) noexcept
-{
-	m_id = newId;
 }
