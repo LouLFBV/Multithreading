@@ -3,16 +3,20 @@
   "WorkspaceRootPath": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Logger.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Logger.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:AIController.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Logger.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Logger.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Timer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\main.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:main.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:AIController.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\ProtocolParser.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -23,24 +27,20 @@
       "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:ProtocolParser.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:AIController.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:AIController.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\SearchConfig.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:SearchConfig.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\SearchConfig.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:SearchConfig.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Statistics.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Statistics.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\main.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:main.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Timer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Statistics.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Statistics.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MemoryPool.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -121,10 +121,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Statistics.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Statistics.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MemoryPool.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -210,11 +206,23 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 10,
+          "SelectedChildIndex": 8,
           "Children": [
             {
               "$type": "Bookmark",
               "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "SearchConfig.cpp",
+              "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\SearchConfig.cpp",
+              "RelativeDocumentMoniker": "SearchConfig.cpp",
+              "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\SearchConfig.cpp",
+              "RelativeToolTip": "SearchConfig.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-12-01T09:59:49.433Z"
             },
             {
               "$type": "Document",
@@ -224,13 +232,13 @@
               "RelativeDocumentMoniker": "SearchConfig.h",
               "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\SearchConfig.h",
               "RelativeToolTip": "SearchConfig.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAACAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
               "WhenOpened": "2026-12-01T08:06:32.52Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 8,
               "Title": "main.cpp",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\main.cpp",
               "RelativeDocumentMoniker": "main.cpp",
@@ -242,39 +250,27 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "ProtocolParser.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\ProtocolParser.h",
               "RelativeDocumentMoniker": "ProtocolParser.h",
               "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\ProtocolParser.h",
               "RelativeToolTip": "ProtocolParser.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAXAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
               "WhenOpened": "2026-12-01T07:24:43.255Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "ProtocolParser.cpp",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\ProtocolParser.cpp",
               "RelativeDocumentMoniker": "ProtocolParser.cpp",
               "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\ProtocolParser.cpp",
               "RelativeToolTip": "ProtocolParser.cpp",
-              "ViewState": "AgIAACoAAAAAAAAAAAAAAEEAAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAABwAAAAAAAAAAAAIwCsAAAAaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-12-01T07:33:48.946Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "TranspositionTable.cpp",
-              "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\TranspositionTable.cpp",
-              "RelativeDocumentMoniker": "TranspositionTable.cpp",
-              "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\TranspositionTable.cpp",
-              "RelativeToolTip": "TranspositionTable.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-12-01T07:35:41.134Z"
             },
             {
               "$type": "Document",
@@ -290,52 +286,64 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 3,
               "Title": "AIController.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.h",
               "RelativeDocumentMoniker": "AIController.h",
               "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.h",
               "RelativeToolTip": "AIController.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAACAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
               "WhenOpened": "2026-12-01T07:23:52.484Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 0,
               "Title": "AIController.cpp",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.cpp",
               "RelativeDocumentMoniker": "AIController.cpp",
               "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.cpp",
               "RelativeToolTip": "AIController.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAOAAAAAAAAAA==",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAAACUAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-12-01T07:33:38.434Z"
+              "WhenOpened": "2026-12-01T07:33:38.434Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Timer.h",
+              "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h",
+              "RelativeDocumentMoniker": "Timer.h",
+              "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h",
+              "RelativeToolTip": "Timer.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-12-01T07:31:42.588Z"
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "Logger.cpp",
-              "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Logger.cpp",
-              "RelativeDocumentMoniker": "Logger.cpp",
-              "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Logger.cpp",
-              "RelativeToolTip": "Logger.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAdAAAAAAAAAA==",
+              "Title": "Timer.cpp",
+              "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.cpp",
+              "RelativeDocumentMoniker": "Timer.cpp",
+              "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.cpp",
+              "RelativeToolTip": "Timer.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-12-01T07:36:07.119Z"
+              "WhenOpened": "2026-12-01T07:35:52.615Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "Logger.h",
-              "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Logger.h",
-              "RelativeDocumentMoniker": "Logger.h",
-              "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Logger.h",
-              "RelativeToolTip": "Logger.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAA+AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-12-01T07:32:00.462Z",
-              "EditorCaption": ""
+              "DocumentIndex": 11,
+              "Title": "TranspositionTable.cpp",
+              "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\TranspositionTable.cpp",
+              "RelativeDocumentMoniker": "TranspositionTable.cpp",
+              "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\TranspositionTable.cpp",
+              "RelativeToolTip": "TranspositionTable.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-12-01T07:35:41.134Z"
             },
             {
               "$type": "Document",
@@ -388,18 +396,6 @@
             {
               "$type": "Document",
               "DocumentIndex": 9,
-              "Title": "Timer.cpp",
-              "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.cpp",
-              "RelativeDocumentMoniker": "Timer.cpp",
-              "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.cpp",
-              "RelativeToolTip": "Timer.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-12-01T07:35:52.615Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
               "Title": "Statistics.cpp",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Statistics.cpp",
               "RelativeDocumentMoniker": "Statistics.cpp",
@@ -580,18 +576,6 @@
             {
               "$type": "Document",
               "DocumentIndex": 30,
-              "Title": "Timer.h",
-              "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h",
-              "RelativeDocumentMoniker": "Timer.h",
-              "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h",
-              "RelativeToolTip": "Timer.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-12-01T07:31:42.588Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 31,
               "Title": "MemoryPool.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MemoryPool.h",
               "RelativeDocumentMoniker": "MemoryPool.h",
@@ -603,7 +587,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 32,
+              "DocumentIndex": 31,
               "Title": "TranspositionTable.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\TranspositionTable.h",
               "RelativeDocumentMoniker": "TranspositionTable.h",
@@ -615,7 +599,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 33,
+              "DocumentIndex": 32,
               "Title": "ZobristHasher.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\ZobristHasher.h",
               "RelativeDocumentMoniker": "ZobristHasher.h",
@@ -627,7 +611,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 34,
+              "DocumentIndex": 33,
               "Title": "SearchContext.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\SearchContext.h",
               "RelativeDocumentMoniker": "SearchContext.h",
@@ -639,7 +623,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 35,
+              "DocumentIndex": 34,
               "Title": "ThreadPool.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\ThreadPool.h",
               "RelativeDocumentMoniker": "ThreadPool.h",
@@ -651,7 +635,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 36,
+              "DocumentIndex": 35,
               "Title": "MCTSWorker.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MCTSWorker.h",
               "RelativeDocumentMoniker": "MCTSWorker.h",
@@ -663,7 +647,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 37,
+              "DocumentIndex": 36,
               "Title": "MCTSManager.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MCTSManager.h",
               "RelativeDocumentMoniker": "MCTSManager.h",
@@ -675,7 +659,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 38,
+              "DocumentIndex": 37,
               "Title": "MCTSBackpropagation.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MCTSBackpropagation.h",
               "RelativeDocumentMoniker": "MCTSBackpropagation.h",
@@ -687,7 +671,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 39,
+              "DocumentIndex": 38,
               "Title": "MCTSSimulation.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MCTSSimulation.h",
               "RelativeDocumentMoniker": "MCTSSimulation.h",
@@ -699,7 +683,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 40,
+              "DocumentIndex": 39,
               "Title": "MCTSExpansion.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MCTSExpansion.h",
               "RelativeDocumentMoniker": "MCTSExpansion.h",
@@ -711,7 +695,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 41,
+              "DocumentIndex": 40,
               "Title": "MCTSSelection.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MCTSSelection.h",
               "RelativeDocumentMoniker": "MCTSSelection.h",
@@ -723,7 +707,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 42,
+              "DocumentIndex": 41,
               "Title": "MCTSNode.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MCTSNode.h",
               "RelativeDocumentMoniker": "MCTSNode.h",
@@ -735,7 +719,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 43,
+              "DocumentIndex": 42,
               "Title": "MCTSEngine.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MCTSEngine.h",
               "RelativeDocumentMoniker": "MCTSEngine.h",
@@ -747,7 +731,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 44,
+              "DocumentIndex": 43,
               "Title": "Pathfinding.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Pathfinding.h",
               "RelativeDocumentMoniker": "Pathfinding.h",
@@ -759,7 +743,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 45,
+              "DocumentIndex": 44,
               "Title": "MoveGenerator.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\MoveGenerator.h",
               "RelativeDocumentMoniker": "MoveGenerator.h",
@@ -771,7 +755,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 46,
+              "DocumentIndex": 45,
               "Title": "GameRules.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\GameRules.h",
               "RelativeDocumentMoniker": "GameRules.h",
@@ -783,7 +767,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 47,
+              "DocumentIndex": 46,
               "Title": "Move.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Move.h",
               "RelativeDocumentMoniker": "Move.h",
@@ -795,7 +779,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 48,
+              "DocumentIndex": 47,
               "Title": "GameState.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\GameState.h",
               "RelativeDocumentMoniker": "GameState.h",
@@ -807,7 +791,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 49,
+              "DocumentIndex": 48,
               "Title": "ProtocolWriter.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\ProtocolWriter.h",
               "RelativeDocumentMoniker": "ProtocolWriter.h",
