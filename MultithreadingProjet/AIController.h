@@ -1,13 +1,14 @@
 #pragma once
 
-#include "SearchConfig.h";
+#include "SearchConfig.h"
+#include "Move.h"
 
 #include <cstdint>
 
 class AIController
 {
 public :
-	void Move(char typeShot, uint8_t element1, uint8_t element2);
+	void MoveAction(Move newMove);
 
 	void SetAIConfig(SearchConfig newSearchConfig) noexcept;
 	void SetId(uint8_t newId) noexcept;
@@ -17,7 +18,7 @@ private :
 	uint8_t m_id;
 	uint32_t m_searchStartTime = 0;
 
-	void Analyze();
-	void AIMove(char typeShot, uint8_t element1, uint8_t element2);
+	[[nodiscard]] Move Analyze();
+	void AIMove(Move newMove);
 	void AIProcess();
 };

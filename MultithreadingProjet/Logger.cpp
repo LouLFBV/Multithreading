@@ -8,13 +8,13 @@ void Logger::PrintLog(const std::string& log, ELogLevel logLevel)
 	std::string logLevelString = "";
 	switch (logLevel)
 	{
-	case INFO:
+	case ELogLevel::INFO:
 		logLevelString = "[INFO] ";
 		break;
-	case WARNING:
+	case ELogLevel::WARNING:
 		logLevelString = "[WARNING] ";
 		break;
-	case ERROR:
+	case ELogLevel::ERROR:
 		logLevelString = "[ERROR] ";
 		break;
 	default:

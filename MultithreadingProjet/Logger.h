@@ -2,7 +2,7 @@
 
 #include <string>
 
-enum ELogLevel
+enum class ELogLevel : std::uint8_t
 {
 	INFO,
 	WARNING,

@@ -3,16 +3,16 @@
   "WorkspaceRootPath": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:AIController.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Timer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:Timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|solutionrelative:AIController.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D6D7AF7A-5030-4DAE-95F3-F14DBED3237F}|MultithreadingProjet.vcxproj|C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -206,7 +206,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 8,
+          "SelectedChildIndex": 9,
           "Children": [
             {
               "$type": "Bookmark",
@@ -298,28 +298,29 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
               "Title": "AIController.cpp",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.cpp",
               "RelativeDocumentMoniker": "AIController.cpp",
               "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\AIController.cpp",
               "RelativeToolTip": "AIController.cpp",
-              "ViewState": "AgIAAA8AAAAAAAAAAAAAACUAAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABwAAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-12-01T07:33:38.434Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 0,
               "Title": "Timer.h",
               "DocumentMoniker": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h",
               "RelativeDocumentMoniker": "Timer.h",
               "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.h",
               "RelativeToolTip": "Timer.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAMAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAAA7AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-12-01T07:31:42.588Z"
+              "WhenOpened": "2026-12-01T07:31:42.588Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -329,9 +330,10 @@
               "RelativeDocumentMoniker": "Timer.cpp",
               "ToolTip": "C:\\CoursGTech\\B3\\MultithreadingCours\\Multithreading\\MultithreadingProjet\\Timer.cpp",
               "RelativeToolTip": "Timer.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAbAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-12-01T07:35:52.615Z"
+              "WhenOpened": "2026-12-01T07:35:52.615Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",

@@ -1,20 +1,22 @@
 #include "AIController.h"
 #include "Logger.h"
+#include "Timer.h"
+#include "Move.h"
 
 #include <cstdint>
 #include <chrono>
 
-void AIController::Move(char typeShot, uint8_t element1, uint8_t element2)
+void AIController::MoveAction(Move newMove)
 {
-	switch (typeShot)
+	switch (newMove.GetMoveType())
 	{
-	case 'P':
+	case EMoveType::MovePawn:
 		LOG_INFO("Deplacement du pion");
 		break;
-	case 'H':
+	case EMoveType::HorizontalWall:
 		LOG_INFO("Placement d'un mur horizontal.");
 		break;
-	case 'V':
+	case EMoveType::VerticalWall:
 		LOG_INFO("Placement d'un mur vertical.");
 		break;
 	default:
@@ -23,26 +25,26 @@ void AIController::Move(char typeShot, uint8_t element1, uint8_t element2)
 	}
 }
 
-void AIController::Analyze()
+Move AIController::Analyze()
 {
+	Move result;
 	m_searchStartTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-	while (m_aiConfig.budget) // Tant qu'on a du temps, on analyse avant de jouer 
+	while (!HAVE_EXPIRED(m_searchStartTime + m_aiConfig.budget)) // Tant qu'on a du temps, on analyse avant de jouer 
 	{
-
+		LOG_INFO("L'IA est en train d'analyser !");
 	}
-	return;
+	return result;
 }
 
-void AIController::AIMove(char typeShot, uint8_t element1, uint8_t element2)
+void AIController::AIMove(Move newMove)
 {
 	LOG_INFO("L'IA joue !");
-	Move(typeShot, element1, element2);
+	MoveAction(newMove);
 }
 
 void AIController::AIProcess()
 {
-	Analyze();
-	//AIMove(); Créer la struct Move et la mettre en paramètre
+	AIMove(Analyze());
 }
 
 
