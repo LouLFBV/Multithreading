@@ -1,6 +1,4 @@
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\AIController.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\AIController.obj
-C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\GameRules.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\GameRules.obj
-C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\GameState.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\GameState.obj
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Logger.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\Logger.obj
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\main.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\main.obj
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\MCTSBackpropagation.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\MCTSBackpropagation.obj
@@ -15,6 +13,7 @@ C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\MemoryP
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Move.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\Move.obj
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\MoveGenerator.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\MoveGenerator.obj
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Pathfinding.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\Pathfinding.obj
+C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Pawn.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\Pawn.obj
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\ProtocolParser.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\ProtocolParser.obj
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\ProtocolWriter.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\ProtocolWriter.obj
 C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\SearchConfig.cpp;C:\CoursGTech\B3\MultithreadingCours\Multithreading\MultithreadingProjet\Multithr.d6d7af7a\x64\Debug\SearchConfig.obj

@@ -2,14 +2,22 @@
 
 #include <cstdint>
 
+#include "Pawn.h"
+
 class Game
 {
 public :
-	bool IsValid(std::uint8_t positionIndex);
-private :
-	std::uint64_t m_hWallsPosition;
-	std::uint64_t m_vWallsPosition;
+	Game();
 
+	[[nodiscard]] bool IsValid(std::uint8_t positionIndex) const noexcept;
+
+private :
 	[[nodiscard]] bool HasHWall() const noexcept;
 	[[nodiscard]] bool HasVWall() const noexcept;
+
+	std::uint64_t m_hWallsPosition = 0;
+	std::uint64_t m_vWallsPosition = 0;
+
+	Pawn m_player1 = { 4, 0 };
+	Pawn m_player2 = { 4, 8 };
 };

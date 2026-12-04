@@ -67,6 +67,12 @@
     <Filter Include="Fichiers sources\Application">
       <UniqueIdentifier>{88d8fa3e-d264-4f56-bfb1-bb43fec653eb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Fichiers d%27en-tête\MCTS">
+      <UniqueIdentifier>{31ff2cc7-fbe0-4afb-9d29-92bd03bda0f6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Fichiers sources\MCTS">
+      <UniqueIdentifier>{aed022c9-fd7d-4a0b-95b8-905cdd714587}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -85,12 +91,6 @@
       <Filter>Fichiers sources\Communication</Filter>
     </ClCompile>
     <ClCompile Include="Move.cpp">
-      <Filter>Fichiers sources\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="MoveGenerator.cpp">
-      <Filter>Fichiers sources\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Pathfinding.cpp">
       <Filter>Fichiers sources\Core</Filter>
     </ClCompile>
     <ClCompile Include="MCTSEngine.cpp">
@@ -144,6 +144,15 @@
     <ClCompile Include="Pawn.cpp">
       <Filter>Fichiers sources\Core</Filter>
     </ClCompile>
+    <ClCompile Include="MoveGenerator.cpp">
+      <Filter>Fichiers sources\MCTS</Filter>
+    </ClCompile>
+    <ClCompile Include="Pathfinding.cpp">
+      <Filter>Fichiers sources\MCTS</Filter>
+    </ClCompile>
+    <ClCompile Include="Game.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AIController.h">
@@ -159,12 +168,6 @@
       <Filter>Fichiers d%27en-tête\Communication</Filter>
     </ClInclude>
     <ClInclude Include="Move.h">
-      <Filter>Fichiers d%27en-tête\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="MoveGenerator.h">
-      <Filter>Fichiers d%27en-tête\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Pathfinding.h">
       <Filter>Fichiers d%27en-tête\Core</Filter>
     </ClInclude>
     <ClInclude Include="MCTSEngine.h">
@@ -220,6 +223,12 @@
     </ClInclude>
     <ClInclude Include="Pawn.h">
       <Filter>Fichiers d%27en-tête\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Pathfinding.h">
+      <Filter>Fichiers d%27en-tête\MCTS</Filter>
+    </ClInclude>
+    <ClInclude Include="MoveGenerator.h">
+      <Filter>Fichiers d%27en-tête\MCTS</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
