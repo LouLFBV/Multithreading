@@ -2,6 +2,7 @@
 #include "Logger.h"
 #include "Timer.h"
 #include "Move.h"
+#include "ProtocolWriter.h"
 
 #include <cstdint>
 #include <chrono>
@@ -13,6 +14,10 @@ void AIController::SetAIConfig(SearchConfig newConfig) noexcept
 
 void AIController::SetId(std::uint8_t newId) noexcept
 {
+	if (newId == 0)
+	{
+		MoveAction(Analyze());
+	}
 	m_aiId = newId;
 }
 
@@ -35,13 +40,14 @@ void AIController::MoveAction(Move newMove) noexcept
 	}
 }
 
-const Move AIController::Analyze() noexcept
+const Move AIController::Analyze() 
 {
 	Move result;
 	m_searchStartTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 	while (!HAVE_EXPIRED(m_searchStartTime + m_aiConfig.budget)) // Tant qu'on a du temps, on analyse avant de jouer 
 	{
 		LOG_INFO("L'IA est en train d'analyser !");
+		break;
 	}
 	return result;
 }
@@ -49,6 +55,7 @@ const Move AIController::Analyze() noexcept
 void AIController::AIMove(Move newMove) noexcept
 {
 	LOG_INFO("L'IA joue !");
+	SEND_MOVE(newMove);
 	MoveAction(newMove);
 }
 

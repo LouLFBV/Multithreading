@@ -9,7 +9,8 @@ class AIController
 {
 public :
 	AIController() = default;
-	void MoveAction(Move newMove) noexcept ;
+	void MoveAction(Move newMove) noexcept;
+	void AIProcess() noexcept;
 
 	void SetAIConfig(SearchConfig newConfig) noexcept;
 	void SetId(std::uint8_t newId) noexcept;
@@ -20,7 +21,7 @@ private :
 
 	uint32_t m_searchStartTime = 0;
 
-	[[nodiscard]] const Move Analyze() noexcept ;
-	void AIMove(Move newMove);
-	void AIProcess();
+	[[nodiscard]] const Move Analyze() ;
+	void AIMove(Move newMove) noexcept;
+
 };

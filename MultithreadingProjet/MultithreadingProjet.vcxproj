@@ -140,8 +140,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AIController.cpp" />
-    <ClCompile Include="GameRules.cpp" />
-    <ClCompile Include="GameState.cpp" />
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MCTSBackpropagation.cpp" />
@@ -156,6 +154,7 @@
     <ClCompile Include="Move.cpp" />
     <ClCompile Include="MoveGenerator.cpp" />
     <ClCompile Include="Pathfinding.cpp" />
+    <ClCompile Include="Pawn.cpp" />
     <ClCompile Include="ProtocolParser.cpp" />
     <ClCompile Include="ProtocolWriter.cpp" />
     <ClCompile Include="SearchConfig.cpp" />
@@ -168,8 +167,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AIController.h" />
-    <ClInclude Include="GameRules.h" />
-    <ClInclude Include="GameState.h" />
+    <ClInclude Include="Game.h" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="MCTSBackpropagation.h" />
     <ClInclude Include="MCTSEngine.h" />
@@ -183,6 +181,7 @@
     <ClInclude Include="Move.h" />
     <ClInclude Include="MoveGenerator.h" />
     <ClInclude Include="Pathfinding.h" />
+    <ClInclude Include="Pawn.h" />
     <ClInclude Include="ProtocolParser.h" />
     <ClInclude Include="ProtocolWriter.h" />
     <ClInclude Include="SearchConfig.h" />

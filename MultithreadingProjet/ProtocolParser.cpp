@@ -13,53 +13,52 @@ ProtocolParser::ProtocolParser(AIController* ai)
 
 ProtocolParser::~ProtocolParser()
 {
-	if (m_aiController != nullptr)
-	{
-		delete m_aiController;
-	}
+	delete m_aiController;
 }
 
-void ProtocolParser::ReadCommand() const noexcept
+void ProtocolParser::ReadCommand() const
 {
-	std::string commande;
-	uint8_t nbCores = 4;
-	uint32_t budget = 1;
-
-
-	size_t id = 0;
-
-
-	char tPlayer, tEnemy;
-	uint8_t xPlayer, xEnemy;
-	uint8_t yPlayer, yEnemy;
-
-
 	std::string line;
 
-	while (std::getline(std::cin, line)) {
+	while (std::getline(std::cin, line)) 
+	{
 		std::istringstream stream(line);
-
 		std::string command;
 		stream >> command;
 
-		if (command == "init") {
-			int tempCores, tempX, tempY;
-			stream >> nbCores >> budget;
-			InterpreteCommand(m_aiController, ECommand::Init, nbCores, budget);
-			//Délai de 1 seconde
+		if (command == "init")
+		{
+			int nbCores = 4;
+			uint32_t budget = 1;
+			if (stream >> nbCores >> budget)
+			{			
+				InterpreteCommand(m_aiController, ECommand::Init, static_cast<std::uint8_t>(nbCores), budget);
+			}
+			//Délai de 1 seconde donné par l'arbitre
 		}
-		else if (command == "start") {
-			stream >> id;
-			InterpreteCommand(m_aiController, ECommand::Start, id);
+		else if (command == "start") 
+		{
+			int id = 0;
+			if (stream >> id)
+			{
+				InterpreteCommand(m_aiController, ECommand::Start, static_cast<std::uint8_t>(id));
+			}
 		}
-		else if (command == "move") {
-			stream >> tEnemy >> xEnemy >> yEnemy;
-			InterpreteCommand(m_aiController, ECommand::Move, tEnemy, xEnemy, yEnemy);
+		else if (command == "move") 
+		{
+			char tEnemy;
+			int xEnemy;
+			int yEnemy;
+
+			if (stream >> tEnemy >> xEnemy >> yEnemy)
+			{
+				InterpreteCommand(m_aiController, ECommand::Move, static_cast<std::uint8_t>(xEnemy), static_cast<std::uint32_t>(yEnemy), tEnemy);
+			}
 		}
 	}
 }
 
-void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, uint8_t element1, uint32_t element2, char typeOfShot) const noexcept
+void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, std::uint8_t element1, std::uint32_t element2, char typeOfShot) const
 {
 	switch (command)
 	{
@@ -86,7 +85,11 @@ void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, uint8
 				LOG_ERROR("Type de coup invalide !");
 				return;
 			}
+			// On modifie notre plateau en mémoire
 			ai->MoveAction({ nextMove, element1, static_cast<std::uint8_t>(element2) });
+
+			//Pour que notre IA puisse ensuite analyser 
+			ai->AIProcess();
 			break;
 		default :
 			LOG_WARNING("Commande fournit incorrecte.");
