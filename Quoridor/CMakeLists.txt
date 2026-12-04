@@ -71,6 +71,8 @@ set(_UTILS
   ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Statistics.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Timer.h
   ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Timer.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Utils/IComposite.h
+  ${CMAKE_CURRENT_SOURCE_DIR}/Utils/IComposite.cpp
 )
 
 add_executable(${CMAKE_PROJECT_NAME}
