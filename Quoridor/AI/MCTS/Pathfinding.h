@@ -18,7 +18,6 @@ private:
 	static constexpr std::array<std::uint8_t, COUNT_POS_GOALS_> POS_GOALS_ = { 0, 1, 2, 3, 4, 5, 6, 7, 8,    72, 73, 74, 75, 76, 77, 78, 79, 80 };
 	static constexpr std::array<std::uint8_t, 9> LIMIT_LEFT = { 0, 9, 18, 27, 36, 45, 54, 63, 72 };
 	static constexpr std::array<std::uint8_t, 9> LIMIT_RIGHT = { 8, 17, 26, 35, 44, 53, 62, 71, 80 };
-	static constexpr bool PLAYER = false; // Player 1 = 0  && Player 2 = 1		false = 0 true = 1
 	std::queue<std::uint8_t> toDiscover_;
 	std::vector<std::uint8_t> discovered_;
 	Game* game_ = nullptr;
@@ -32,6 +31,7 @@ private:
 		return it != discovered_.end();
 	}
 
+	//Player 1 = false (0), Player 2 = true (1)
 	bool IsGoalPlayer(bool player, std::uint8_t posIndex)
 	{
 		auto it = std::ranges::find(POS_GOALS_, posIndex);
@@ -42,17 +42,21 @@ private:
 		}
 
 		auto top9 = POS_GOALS_ | std::views::take(9);
+		auto last9 = POS_GOALS_ | std::views::reverse | std::views::take(9);
 
-		auto itPos = std::ranges::find(top9, posIndex);
+		auto itPos2 = std::ranges::find(top9, posIndex);
+		auto itPos1 = std::ranges::find(last9, posIndex);
 
-		return itPos != top9.end() && player == !PLAYER;
+		return  (itPos1 != last9.end() && static_cast<std::uint8_t>(player) == 0) ||
+				(itPos2 != top9.end() && static_cast<std::uint8_t>(player) == 1);
 	}
 
-	void TestPlayer(bool player)
+	//Player 1 = false (0), Player 2 = true (1)
+	bool PlayerHasAPath(bool player)
 	{
 		std::uint8_t currentPos;
 
-		if (player == PLAYER)
+		if (static_cast<std::uint8_t>(player) == 0)
 		{
 			currentPos = posPlayer1_;
 		}
@@ -63,14 +67,19 @@ private:
 		
 		toDiscover_.push(currentPos);
 
-		while (!HasVisited(currentPos) && !IsGoalPlayer(player, currentPos))
+		bool hasGoalAchieved = false;
+
+		while (!HasVisited(currentPos) && !hasGoalAchieved)
 		{
 			TestAllNeighboorIsValid(currentPos);
 			discovered_.push_back(currentPos);
 			toDiscover_.pop();
 			currentPos = toDiscover_.front();
+
+			hasGoalAchieved = IsGoalPlayer(player, currentPos);
 		}
 
+		return hasGoalAchieved;
 	}
 
 	bool IsPosLimit(std::uint8_t posIndex)
@@ -204,6 +213,13 @@ public:
 		, discovered_()
 	{ }
 
+	bool WallIsValid(std::uint8_t posPlayer1, std::uint8_t posPlayer2)
+	{
+		posPlayer1_ = posPlayer1;
+		posPlayer2_ = posPlayer2;
+		// false = player 1 and true = player 2
+		return PlayerHasAPath(false) && PlayerHasAPath(true);
+	}
 	
 	inline void SetPosPlayer1(std::uint8_t posPlayer1)
 	{
