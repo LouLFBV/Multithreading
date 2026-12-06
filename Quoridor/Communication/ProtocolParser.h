@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "AIController.h"
+#include "Application/AIController.h"
 
 struct SearchConfig;
 

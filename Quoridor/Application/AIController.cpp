@@ -1,8 +1,8 @@
-#include "AIController.h"
-#include "Logger.h"
-#include "Timer.h"
-#include "Move.h"
-#include "ProtocolWriter.h"
+#include "Application/AIController.h"
+#include "Utils/Logger.h"
+#include "Utils/Timer.h"
+#include "Core/Move.h"
+#include "Communication/ProtocolWriter.h"
 
 #include <cstdint>
 #include <chrono>

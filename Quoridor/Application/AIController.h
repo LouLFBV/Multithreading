@@ -1,7 +1,7 @@
 #pragma once
 
-#include "SearchConfig.h"
-#include "Move.h"
+#include "Application/SearchConfig.h"
+#include "Core/Move.h"
 
 #include <cstdint>
 
