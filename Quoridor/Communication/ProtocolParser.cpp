@@ -1,6 +1,6 @@
-#include "ProtocolParser.h"
-#include "Logger.h"
-#include "Move.h"
+#include "Communication/ProtocolParser.h"
+#include "Utils/Logger.h"
+#include "Core/Move.h"
 
 #include <sstream>
 #include <iostream>
@@ -14,6 +14,7 @@ ProtocolParser::ProtocolParser(AIController* ai)
 ProtocolParser::~ProtocolParser()
 {
 	delete m_aiController;
+	m_aiController = nullptr;
 }
 
 void ProtocolParser::ReadCommand() const
