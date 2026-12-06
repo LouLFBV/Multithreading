@@ -1,7 +1,7 @@
 // main.cpp
-#include "ProtocolParser.h"
-#include "AIController.h"
-#include "Logger.h"
+#include "Communication/ProtocolParser.h"
+#include "Application/AIController.h"
+#include "Utils/Logger.h"
 
 #include <exception>
 

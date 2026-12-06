@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "AIController.h"
+#include "Application/AIController.h"
 
 struct SearchConfig;
 
@@ -23,5 +23,5 @@ public:
 private:
 	AIController* m_aiController;
 
-	void InterpreteCommand(AIController* ai,ECommand command, std::uint8_t element1 , std::uint32_t element2 = 0, char typeOfShot = '0') const;
+	void InterpreteCommand(AIController* ai, ECommand command, std::uint8_t element1, std::uint32_t element2 = 0, char typeOfShot = '0') const;
 };

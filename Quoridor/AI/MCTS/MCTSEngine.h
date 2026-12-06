@@ -48,7 +48,7 @@ public:
 
 	void expansion(Node* currentNode)
 	{
-		tree_.emplace_back(std::make_unique<Node>())
+		tree_.emplace_back(std::make_unique<Node>());
 	}
 
 	void simulation();

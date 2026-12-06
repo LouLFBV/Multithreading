@@ -1,17 +1,22 @@
 #pragma once
 
 #include <cstdint>
+#include <array>
 
-#include "Pawn.h"
+#include "Core/Pawn.h"
+#include "Core/Move.h"
 
 class Game
 {
-public :
+public:
 	Game();
 
-	[[nodiscard]] bool IsValid(std::uint8_t positionIndex) const noexcept;
+	[[nodiscard]] std::array<Move, 6> GetNextPosition(std::uint8_t positionIndex) const noexcept;
+	[[nodiscard]] bool IsValidPawn(std::uint8_t positionIndex) const noexcept;
+	[[nodiscard]] bool IsValidWall(std::uint8_t positionIndex) const noexcept;
+	[[nodiscard]] bool IsValid(Move candidateMove) const noexcept;
 
-private :
+private:
 	[[nodiscard]] bool HasHWall() const noexcept;
 	[[nodiscard]] bool HasVWall() const noexcept;
 

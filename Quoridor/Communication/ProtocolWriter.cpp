@@ -7,7 +7,7 @@ void ProtocolWriter::SendMove(Move moveToSend)
 	char typeShot = '0';
 	switch (moveToSend.GetMoveType())
 	{
-	case EMoveType::MovePawn :
+	case EMoveType::MovePawn:
 		typeShot = 'P';
 		break;
 	case EMoveType::HorizontalWall:
@@ -20,5 +20,5 @@ void ProtocolWriter::SendMove(Move moveToSend)
 
 	std::cout << typeShot << " "
 		<< static_cast<std::uint32_t>(moveToSend.GetX()) << " "
-		<< static_cast<std::uint32_t>(moveToSend.GetY()) << std::endl;  
+		<< static_cast<std::uint32_t>(moveToSend.GetY()) << std::endl;
 }
