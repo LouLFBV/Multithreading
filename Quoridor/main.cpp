@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <array>
 #include <print>
+#include <ranges>
 
 int main()
 {
@@ -23,6 +24,11 @@ int main()
 	std::println("size on bytes (octets) : POS_GOALS_ : {}", sizeof(POS_GOALS_));
 	std::println("size on bytes (octets) : LIMIT_LEFT : {}", sizeof(LIMIT_LEFT));
 	std::println("size on bytes (octets) : LIMIT_RIGHT : {}", sizeof(LIMIT_RIGHT));
+
+	for (auto x : POS_GOALS_ | std::views::reverse | std::views::take(9))
+	{
+		std::println("{}", x);
+	}
 
 	//try
 	//{
