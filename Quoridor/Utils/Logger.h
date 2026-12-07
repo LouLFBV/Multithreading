@@ -1,3 +1,6 @@
+#ifndef LOGGER_H
+#define LOGGER_H
+
 #pragma once
 
 #include <string>
@@ -19,3 +22,5 @@ public:
 #define LOG_INFO(log)  Logger::PrintLog(log, ELogLevel::INFO)
 #define LOG_WARNING(log) Logger::PrintLog(log, ELogLevel::WARNING)
 #define LOG_ERROR(log) Logger::PrintLog(log, ELogLevel::ERROR)
+
+#endif

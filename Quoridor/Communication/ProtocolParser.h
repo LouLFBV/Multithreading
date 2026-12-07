@@ -1,3 +1,6 @@
+#ifndef PROTOCOLPARSER_H
+#define PROTOCOLPARSER_H
+
 #pragma once
 
 #include <cstdint>
@@ -23,5 +26,7 @@ public:
 private:
 	AIController* m_aiController;
 
-	void InterpreteCommand(AIController* ai,ECommand command, std::uint8_t element1 , std::uint32_t element2 = 0, char typeOfShot = '0') const;
+	void InterpreteCommand(AIController* ai, ECommand command, std::uint8_t element1, std::uint32_t element2 = 0, char typeOfShot = '0') const;
 };
+
+#endif

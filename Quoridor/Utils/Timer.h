@@ -1,3 +1,6 @@
+#ifndef TIMER_H
+#define TIMER_H
+
 #pragma once
  
 #include <cstdint>
@@ -24,3 +27,5 @@ private :
 #define GET_ELAPSED_SECONDS Timer::GetElapsedSeconds()
 #define GET_ELAPSED_MILLISECONDS Timer::GetElapsedMilliseconds()
 #define HAVE_EXPIRED(budgetMs) Timer::HaveExpired(budgetMs)
+
+#endif

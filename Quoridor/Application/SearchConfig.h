@@ -1,3 +1,6 @@
+#ifndef SEARCHCONFIG_H
+#define SEARCHCONFIG_H
+
 #pragma once
 
 #include <cstdint>
@@ -10,3 +13,5 @@ struct SearchConfig
 	std::uint8_t nbCores;
 	std::uint32_t budget;
 };
+
+#endif

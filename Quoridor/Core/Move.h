@@ -1,3 +1,6 @@
+#ifndef MOVE_H
+#define MOVE_H
+
 #pragma once
 
 #include <cstdint>
@@ -11,7 +14,7 @@ enum class EMoveType : std::uint8_t
 
 struct Move
 {
-public :
+public:
 	Move() = default;
 	Move(EMoveType moveType, std::uint8_t x, std::uint8_t y);
 
@@ -23,6 +26,8 @@ public :
 	[[nodiscard]] bool operator==(Move other) const noexcept;
 	[[nodiscard]] bool operator!=(Move other) const noexcept;
 
-private :
+private:
 	std::uint16_t m_movePlayed = 0;
 };
+
+#endif

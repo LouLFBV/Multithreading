@@ -1,7 +1,6 @@
 #include "Application/AIController.h"
 #include "Utils/Logger.h"
 #include "Utils/Timer.h"
-#include "Core/Move.h"
 #include "Communication/ProtocolWriter.h"
 
 #include <cstdint>
@@ -40,7 +39,7 @@ void AIController::MoveAction(Move newMove) noexcept
 	}
 }
 
-const Move AIController::Analyze() 
+const Move AIController::Analyze()
 {
 	Move result;
 	m_searchStartTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();

@@ -1,3 +1,6 @@
+#ifndef PROTOCOLWRITER_H
+#define PROTOCOLWRITER_H
+
 #pragma once
 
 #include "Core/Move.h"
@@ -11,3 +14,5 @@ public:
 };
 
 #define SEND_MOVE(moveToSend) ProtocolWriter::SendMove(moveToSend);
+
+#endif
