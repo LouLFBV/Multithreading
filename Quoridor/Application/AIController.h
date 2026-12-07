@@ -1,3 +1,6 @@
+#ifndef AICONTROLLER_H
+#define AICONTROLLER_H
+
 #pragma once
 
 #include "SearchConfig.h"
@@ -25,3 +28,5 @@ private:
 	void AIMove(Move newMove) noexcept;
 
 };
+
+#endif

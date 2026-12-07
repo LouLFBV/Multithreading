@@ -1,3 +1,6 @@
+#ifndef MOVE_H
+#define MOVE_H
+
 #pragma once
 
 #include <cstdint>
@@ -26,3 +29,5 @@ public:
 private:
 	std::uint16_t m_movePlayed = 0;
 };
+
+#endif
