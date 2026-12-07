@@ -14,6 +14,7 @@ ProtocolParser::ProtocolParser(AIController* ai)
 ProtocolParser::~ProtocolParser()
 {
 	delete m_aiController;
+	m_aiController = nullptr;
 }
 
 void ProtocolParser::ReadCommand() const
