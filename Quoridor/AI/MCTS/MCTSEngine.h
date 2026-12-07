@@ -1,5 +1,3 @@
-#ifndef MCTSENGINE_H
-#define MCTSENGINE_H
 #pragma once
 #include <cstdint>
 #include <memory>
@@ -8,7 +6,7 @@
 #include <stack>
 
 #include "AI/MCTS/MCTSNode.h"
-#include "Core/GameState.h"
+//#include "Core/GameState.h"
 
 
 class GameState;
@@ -72,4 +70,3 @@ public:
 
 };
 
-#endif // !MCTSENGINE_H

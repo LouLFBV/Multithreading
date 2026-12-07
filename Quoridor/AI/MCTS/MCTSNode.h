@@ -1,5 +1,3 @@
-#ifndef MCTSNODE_H
-#define MCTSNODE_H
 #pragma once
 #include <cstdint>
 #include <vector>
@@ -33,4 +31,3 @@ struct Node
 	{ }
 	
 };
-#endif
