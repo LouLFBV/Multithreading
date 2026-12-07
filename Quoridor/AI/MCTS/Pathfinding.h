@@ -79,6 +79,9 @@ private:
 			hasGoalAchieved = IsGoalPlayer(player, currentPos);
 		}
 
+		discovered_.clear();
+		toDiscover_ = std::queue<std::uint8_t>();
+
 		return hasGoalAchieved;
 	}
 
