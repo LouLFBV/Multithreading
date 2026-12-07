@@ -7,6 +7,7 @@
 
 struct Cell
 {
+public:
 	constexpr Cell() noexcept = default;
 	constexpr Cell(std::uint8_t position) : indexPosition(position)
 	{}
@@ -21,6 +22,10 @@ struct Cell
 	{
 		return static_cast<std::uint8_t>(indexPosition / 9);
 	}
+	[[nodiscard]] constexpr std::uint8_t GetIndexPosition() const noexcept
+	{
+		return indexPosition;
+	}
 
 	constexpr void SetPosition(std::uint8_t newPos) noexcept
 	{
@@ -31,7 +36,7 @@ struct Cell
 		indexPosition = static_cast<std::uint8_t>(newY * 9 + newX);
 	}
 
-
+private:
 	std::uint8_t indexPosition = 0;
 };
 
