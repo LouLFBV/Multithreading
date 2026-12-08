@@ -33,59 +33,7 @@ private:
 	//Player 2 : HasAPath(posPlayer2, true)
 	bool HasAPath(std::uint8_t posPlayer, bool player)
 	{
-		std::array<std::uint8_t, 81> discovered;
-		std::queue<std::uint8_t> toDiscover;
 		
-		auto HasVisited = [&discovered](std::uint8_t posIndex)
-			{
-				auto it = std::find(discovered.begin(), discovered.end(), posIndex);
-				return it != discovered.end();
-			};
-		auto IsGoalPlayer = [](bool player, std::uint8_t posIndex)
-			{
-				return (player == false && posIndex / 9 >= 8) || (player == true && posIndex / 9 < 1);
-			};
-
-		auto testMove = [&toDiscover](std::uint8_t posIndex, std::uint8_t move)
-			{
-				if (!game_->IsValid(move)					 || 
-					posIndex % 9 == 0 && posIndex - 1 == move ||
-					posIndex % 9 == 8 && posIndex + 1 == move ||
-					posIndex / 9 >= 8 && posIndex + 9 == move ||
-					posIndex / 9 < 1 && posIndex - 9 == move)
-				{
-					return;
-				}
-				toDiscover.push(move);
-			};
-
-		std::uint8_t currentPos = posPlayer;
-		toDiscover.push(currentPos);
-		std::uint8_t i = 0;
-		bool hasGoalAchievedPlayer = false;
-
-		
-		while (!HasVisited(currentPos) && !hasGoalAchievedPlayer)
-		{
-			std::uint8_t up = currentPos - 9;
-			std::uint8_t down = currentPos + 9;
-			std::uint8_t left = currentPos - 1;
-			std::uint8_t right = currentPos + 1;
-
-			testMove(currentPos, up);
-			testMove(currentPos, down);
-			testMove(currentPos, left);
-			testMove(currentPos, right);
-			
-			discovered[i] = currentPos;
-			i += 1;
-			toDiscover.pop();
-			currentPos = toDiscover.front();
-
-			hasGoalAchievedPlayer = IsGoalPlayer(player, currentPos);
-		}
-
-		return hasGoalAchievedPlayer;
 	}
 
 	//Player 1 = false (0), Player 2 = true (1)

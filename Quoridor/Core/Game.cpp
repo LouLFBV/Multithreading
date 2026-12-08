@@ -1,5 +1,8 @@
 #include "Game.h"
 
+#include <queue>
+#include <algorithm>
+
 Game::Game() : m_player1({ 4, 0 }), m_player2({ 4,8 })
 {}
 
@@ -133,10 +136,92 @@ bool Game::IsBlocked(std::uint8_t position, EDirection direction) const noexcept
 }
 
 
-
+//TODO : What does ISBlocked do? 
+// Who is P1 =0 ? who is P2=1 ?
 bool Game::HasPath(std::uint8_t playerIndex)
 {
-	return false;
+	std::array<std::uint8_t, 81> discovered;
+	std::queue<std::uint8_t> toDiscover;
+	std::uint8_t currentPos;
+	if (playerIndex == 0)
+	{
+		currentPos = m_player1;
+	}
+	else
+	{
+		currentPos =
+	}
+
+	auto HasVisited = [&discovered](std::uint8_t posIndex)
+		{
+			auto it = std::find(discovered.begin(), discovered.end(), posIndex);
+			return it != discovered.end();
+		};
+	
+	auto EDirectionToUint8_t = [this, currentPos](EDirection move)
+		{
+			std::uint8_t result;
+			switch (move)
+			{
+			case EDirection::Left:
+				result = currentPos - 1;
+				break;
+			case EDirection::Right:
+				result = currentPos + 1;
+				break;
+			case EDirection::Top:
+				result = currentPos - 9;
+				break;
+			case EDirection::Down:
+				result = currentPos + 9;
+				break;
+			default:
+				break;
+			}
+			return result;
+		};
+
+	auto IsGoalPlayer = [](std::uint8_t playerIndex, std::uint8_t posIndex)
+		{
+			return (playerIndex == 0 && posIndex / 9 >= 8) || (playerIndex == 1 && posIndex / 9 < 1);
+		};
+
+	//TODO :modify TestMove
+	auto TestMove = [this, &toDiscover, &EDirectionToUint8_t](std::uint8_t posIndex, EDirection move)
+		{
+			if (IsBlocked(posIndex, move) ||
+				posIndex % 9 == 0 && move == EDirection::Left ||
+				posIndex % 9 == 8 && move == EDirection::Right ||
+				posIndex / 9 >= 8 && move == EDirection::Down ||
+				posIndex / 9 < 1 && move == EDirection::Top)
+			{
+				return;
+			}
+			
+			toDiscover.push(EDirectionToUint8_t(move));
+		};
+	
+	toDiscover.push(currentPos);
+	std::uint8_t i = 0;
+	bool hasGoalAchievedPlayer = false;
+
+
+	while (!HasVisited(currentPos) && !hasGoalAchievedPlayer)
+	{
+		TestMove(currentPos, EDirection::Top);
+		TestMove(currentPos, EDirection::Down);
+		TestMove(currentPos, EDirection::Left);
+		TestMove(currentPos, EDirection::Right);
+
+		discovered[i] = currentPos;
+		i += 1;
+		toDiscover.pop();
+		currentPos = toDiscover.front();
+
+		hasGoalAchievedPlayer = IsGoalPlayer(playerIndex, currentPos);
+	}
+
+	return hasGoalAchievedPlayer;
 }
 
 void Game::GetLegalsPawnMoves(std::vector<Move>& moves) const noexcept
