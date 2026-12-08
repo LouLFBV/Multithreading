@@ -48,13 +48,13 @@ void Game::GetLegalsWallsMoves(std::vector<Move>& moves) const noexcept
 	{
 		for (std::size_t j = 0; j < 8; ++j)
 		{
-			if (CanPlaceHWall({ i, j }))
+			if (CanPlaceHWall(Cell( static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(j) )))
 			{
-				moves.emplace_back(EMoveType::HorizontalWall, i, j);
+				moves.emplace_back(EMoveType::HorizontalWall, static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(j));
 			}
-			if (CanPlaceVWall({ i, j }))
+			if (CanPlaceVWall(Cell(static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(j) )))
 			{
-				moves.emplace_back(EMoveType::VerticalWall, i, j);
+				moves.emplace_back(EMoveType::VerticalWall, static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(j));
 			}
 		}
 	}
@@ -136,8 +136,7 @@ bool Game::IsBlocked(std::uint8_t position, EDirection direction) const noexcept
 }
 
 
-//TODO : What does ISBlocked do? 
-// Who is P1 =0 ? who is P2=1 ?
+
 bool Game::HasPath(std::uint8_t playerIndex)
 {
 	std::array<std::uint8_t, 81> discovered;
@@ -145,11 +144,11 @@ bool Game::HasPath(std::uint8_t playerIndex)
 	std::uint8_t currentPos;
 	if (playerIndex == 0)
 	{
-		currentPos = m_player1;
+		currentPos = m_player1.GetIndexPosition();
 	}
 	else
 	{
-		currentPos =
+		currentPos = m_player2.GetIndexPosition();
 	}
 
 	auto HasVisited = [&discovered](std::uint8_t posIndex)
@@ -186,7 +185,6 @@ bool Game::HasPath(std::uint8_t playerIndex)
 			return (playerIndex == 0 && posIndex / 9 >= 8) || (playerIndex == 1 && posIndex / 9 < 1);
 		};
 
-	//TODO :modify TestMove
 	auto TestMove = [this, &toDiscover, &EDirectionToUint8_t](std::uint8_t posIndex, EDirection move)
 		{
 			if (IsBlocked(posIndex, move) ||
