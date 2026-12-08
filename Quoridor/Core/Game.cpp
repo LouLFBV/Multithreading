@@ -59,19 +59,36 @@ void Game::GetLegalsWallsMoves(std::vector<Move>& moves) const noexcept
 
 bool Game::CanPlaceHWall(Cell cellTested) const noexcept
 {
-	if (cellTested.GetX() < 0 || cellTested.GetX() > 8 || cellTested.GetY() < 0 || cellTested.GetY() > 8)
+	if (cellTested.GetX() >= 8 || cellTested.GetY() >= 8)
+	{
+		return false;
+	}
+	//OU
+	if (cellTested.GetIndexPosition() > 80)
 	{
 		return false;
 	}
 
 	std::uint8_t bitIndex = cellTested.GetY() * 8 + cellTested.GetX();
-	// Verifie si la cellule testée n'est pas sur un autre wall, il faut qu'on cherche le bit correspondant à la case étuditée
-	for (std::size_t i = 0; i < 64; ++i)
-	{
 
+	if ((m_hWallsPosition & (1ULL << bitIndex)) != 0)
+	{
+		if (cellTested.GetX() < 7 && (m_hWallsPosition && (1ULL << bitIndex + 1)) != 0)
+		{
+			return false;
+		}
+		if (cellTested.GetX() > 0 && (m_hWallsPosition && (1ULL << bitIndex - 1)) != 0)
+		{
+			return false;
+		}
+		if ((m_vWallsPosition && (1ULL << bitIndex)) != 0)
+		{
+			// TO DO
+			return false;
+		}
 	}
 
-	return false;
+	return true;
 }
 
 
