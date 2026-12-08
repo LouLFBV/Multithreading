@@ -22,6 +22,7 @@ void AIController::SetId(std::uint8_t newId) noexcept
 
 void AIController::MoveAction(Move newMove) noexcept
 {
+	// Ajouter la réference à Game pour que Game soit au courant des changements 
 	switch (newMove.GetMoveType())
 	{
 	case EMoveType::MovePawn:
