@@ -453,13 +453,21 @@ void Game::GetLegalsPawnMoves(std::vector<Move>& moves) const
 	std::uint8_t myPos = m_players[m_currentPlayerId].GetIndexPosition();
 	std::uint8_t oppPos = m_players[1 - m_currentPlayerId].GetIndexPosition();
 
+
 	for (const auto& [dir, offset] : m_directions)
 	{
+		if (IsBlocked(myPos, dir))
+		{
+			continue;
+		}
 
+		const std::uint8_t nextPos = static_cast<std::uint8_t>(myPos + offset);
+
+		// DIFFERENTS CAS A GERER
 	}
 
-	if (IsValidPawn(j * 9 + i))
-	{
-		moves.emplace_back(EMoveType::MovePawn, i, j);
-	}
+	//if (IsValidPawn(j * 9 + i))
+	//{
+	//	moves.emplace_back(EMoveType::MovePawn, i, j);
+	//}
 }
