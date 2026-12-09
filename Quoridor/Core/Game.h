@@ -31,8 +31,10 @@ public:
 	[[nodiscard]] bool IsValidPawn(std::uint8_t positionIndex) const noexcept; // B
 	[[nodiscard]] bool IsValidWall(std::uint8_t positionIndex) const noexcept; // C
 
-private:
 	[[nodiscard]] std::vector<Move> GetLegalsMoves() const noexcept; // 1 avec l'iD du player qui joue
+
+private:
+	
 
 	[[nodiscard]] void GetLegalsWallsMoves(std::vector<Move>& moves) const noexcept; // 2
 	[[nodiscard]] bool CanPlaceHWall(Cell cellTested) const noexcept; // 3
