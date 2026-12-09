@@ -2,32 +2,36 @@
 #include <cstdint>
 #include <vector>
 #include <utility>
+#include <optional>
+#include "Core/Game.h"
 		
-
-struct Vec2
-{
-	uint8_t x, y;
-};
 
 struct Node
 {
 	uint16_t n_{};
 	int16_t w_{};
+	float uct_{};
 
-	Node* parent_ = nullptr;
-	std::vector<Node*> childrens_{};
-	std::vector<std::pair<char, Vec2>> possibleMoves_;
-	std::pair<char, Vec2> currentMove_{};
+	std::optional<std::uint32_t> parentIndex_ = std::nullopt;
+	std::uint32_t firstChildIndex_;
+	std::uint32_t numChildrens_;
+
+	std::vector<Move> possibleMoves_;
+	Move currentMove_{};
+
 
 	//root Node
-	Node(std::vector<std::pair<char, Vec2>> possibleMoves)
+	Node(std::vector<Move>&& possibleMoves)
 		: possibleMoves_(std::move(possibleMoves))
-	{ }
+	{
+	};
 
 	//Children Node
-	Node(std::pair<char, Vec2> possibleMove, Node* parent)
-		: parent_(parent)
-		, currentMove_(possibleMove)
-	{ }
-	
+	Node(std::uint32_t parent, Move currentMove, std::vector<Move>&& possibleMoves)
+		: parentIndex_(parent)
+		, currentMove_(currentMove)
+		, possibleMoves_(std::move(possibleMoves))
+
+	{
+	};
 };
