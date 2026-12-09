@@ -14,7 +14,7 @@ struct Node
 
 	std::optional<std::uint32_t> parentIndex_ = std::nullopt;
 	std::uint32_t firstChildIndex_;
-	std::uint32_t numChildrens_;
+	std::uint8_t numChildrens_;
 
 	std::vector<Move> possibleMoves_;
 	Move currentMove_{};
