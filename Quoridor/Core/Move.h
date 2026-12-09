@@ -15,8 +15,9 @@ enum class EMoveType : std::uint8_t
 struct Move
 {
 public:
-	Move() = default;
-	Move(EMoveType moveType, std::uint8_t x, std::uint8_t y);
+	[[nodiscard]] Move() = default;
+	[[nodiscard]] Move(EMoveType moveType, std::uint8_t x, std::uint8_t y) noexcept;
+	[[nodiscard]] Move(EMoveType moveType, std::uint8_t positionIndex) noexcept;
 
 	[[nodiscard]] std::uint8_t GetPosition() const noexcept;
 	[[nodiscard]] EMoveType GetMoveType() const noexcept;

@@ -41,29 +41,33 @@ public:
 
 	[[nodiscard]] bool IsValid(Move candidateMove) noexcept; // A
 	[[nodiscard]] bool IsValidPawn(std::uint8_t positionIndex) const noexcept; // B
+	// Verifie si le mur peut être pausé et s'il ne bloque personne
 	[[nodiscard]] bool IsValidWall(Move moveWall) noexcept; // C
 
 	[[nodiscard]] std::uint8_t GetCurrentPlayerId() const noexcept;
 	void SetCurrentPlayerId(std::uint8_t newCurrentPlayerId) noexcept;
 
-	void UseWall(Move wallMove, std::uint8_t playerId) noexcept;
-	void UseWall(Move wallMove) noexcept;
+	[[nodiscard]] bool UseWall(Move wallMove, std::uint8_t playerId) noexcept;
+	[[nodiscard]] bool UseWall(Move wallMove) noexcept;
+	// Verifie si on peut placer le mur sans bloquer le chemin d'un des deux joueurs
 	[[nodiscard]] bool WallCanBePlacable(Move wallMove) noexcept;
 
 	[[nodiscard]] bool PlayerCanUseWall(std::uint8_t playerId) const noexcept;
 
 	void ResetGame() noexcept;
 
-private:
-	[[nodiscard]] std::vector<Move> GetLegalsMoves() const; // 1 avec l'iD du player qui joue
+	bool MakeMove(Move newMove) noexcept;
 
-	[[nodiscard]] void GetLegalsWallsMoves(std::vector<Move>& moves) const noexcept; // 2
+private:
+	[[nodiscard]] std::vector<Move> GetLegalsMoves(); // 1 avec l'iD du player qui joue
+
+	[[nodiscard]] void GetLegalsWallsMoves(std::vector<Move>& moves) ; // 2
 	[[nodiscard]] bool CanPlaceHWall(Cell cellTested) const noexcept; // 3
 	[[nodiscard]] bool CanPlaceVWall(Cell cellTested) const noexcept; // 4
 
-	[[nodiscard]] bool HasPath(std::uint8_t playerIndex);
+	[[nodiscard]] bool HasPath(std::uint8_t playerIndex) const noexcept;
 
-	[[nodiscard]] void GetLegalsPawnMoves(std::vector<Move>& moves) const ; // 5
+	[[nodiscard]] void GetLegalsPawnMoves(std::vector<Move>& moves) const; // 5
 
 	[[nodiscard]] bool HasHWall(std::uint8_t bitIndex) const noexcept; //6, 10
 	[[nodiscard]] bool HasVWall(std::uint8_t bitIndex) const noexcept; //7, 11

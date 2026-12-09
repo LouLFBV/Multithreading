@@ -1,7 +1,6 @@
 #include "Game.h"
 #include "Utils/Timer.h"
 #include "Utils/Logger.h"
-#include <queue>
 
 Game::Game() : m_players(( 4, 0 ),( 4,8 )), m_currentPlayerId(0), m_hWallsPosition(0), m_vWallsPosition(0), m_wallsLeft(10, 10)
 {}
@@ -44,10 +43,9 @@ bool Game::IsValidPawn(std::uint8_t positionIndex) const noexcept
 
 bool Game::IsValidWall(Move moveWall) noexcept
 {
-	if (CanPlaceVWall(moveWall.GetPosition()))
-	{
-		UseWall(moveWall);
-	}
+	const Cell wallCell = { moveWall.GetX(), moveWall.GetY()};
+	const bool espaceOK = (moveWall.GetMoveType() == EMoveType::HorizontalWall) ? CanPlaceHWall(wallCell) : CanPlaceVWall(wallCell);
+	return espaceOK && WallCanBePlacable(moveWall);
 }
 
 std::uint8_t Game::GetCurrentPlayerId() const noexcept
@@ -60,9 +58,9 @@ void Game::SetCurrentPlayerId(std::uint8_t newCurrentPlayerId) noexcept
 	m_currentPlayerId = newCurrentPlayerId;
 }
 
-void Game::UseWall(Move wallMove) noexcept
+bool Game::UseWall(Move wallMove) noexcept
 {
-	if (IsValidWall(wallMove) && WallCanBePlacable(wallMove))
+	if (IsValidWall(wallMove))
 	{
 		std::uint64_t mask = 1ULL << wallMove.GetPosition();
 		if (wallMove.GetMoveType() == EMoveType::VerticalWall)
@@ -73,7 +71,9 @@ void Game::UseWall(Move wallMove) noexcept
 		{
 			m_hWallsPosition |= mask;
 		}
+		return true;
 	}
+	return false;
 }
 bool Game::WallCanBePlacable(Move wallMove) noexcept
 {
@@ -98,20 +98,28 @@ bool Game::WallCanBePlacable(Move wallMove) noexcept
 	}
 	return result;
 }
-void Game::UseWall(Move wallMove, std::uint8_t playerId) noexcept
+bool Game::UseWall(Move wallMove, std::uint8_t playerId) noexcept
 {
 	if (PlayerCanUseWall(playerId))
 	{
-		UseWall(wallMove);
-		--m_wallsLeft[playerId];
+		if (UseWall(wallMove))
+		{
+			--m_wallsLeft[playerId];
+			return true;
+		}
+		else
+		{
+			LOG_WARNING("Pas possile de placer un mur ici !");
+		}
 	}
+	return false;
 }
 
 bool Game::PlayerCanUseWall(std::uint8_t playerId) const noexcept
 {
 	if (m_wallsLeft[playerId] <= 0)
 	{
-		LOG_WARNING("Impossible de placer un mur, tous les murs ont été placés !");
+		//LOG_WARNING("Impossible de placer un mur, tous les murs ont été placés !");
 		return false;
 	}
 	return true;
@@ -132,7 +140,25 @@ void Game::ResetGame() noexcept
 	RESET_TIME;
 }
 
-std::vector<Move> Game::GetLegalsMoves() const
+bool Game::MakeMove(Move newMove) noexcept
+{
+	if (newMove.GetMoveType() == EMoveType::MovePawn)
+	{
+		m_players[m_currentPlayerId].SetPosition(newMove.GetPosition());
+	}
+	else
+	{
+		if (!UseWall(newMove, m_currentPlayerId))
+		{
+			return false;
+		}
+	}
+
+	m_currentPlayerId = 1 - m_currentPlayerId;
+	return true;
+}
+
+std::vector<Move> Game::GetLegalsMoves()
 {
 	std::vector<Move> legalsMoves;
 
@@ -142,19 +168,26 @@ std::vector<Move> Game::GetLegalsMoves() const
 	return legalsMoves;
 }
 
-void Game::GetLegalsWallsMoves(std::vector<Move>& moves) const noexcept
+void Game::GetLegalsWallsMoves(std::vector<Move>& moves)
 {
-	for (std::uint8_t i = 0; i < 8; ++i)
+	if (!PlayerCanUseWall(m_currentPlayerId))
 	{
-		for (std::uint8_t j = 0; j < 8; ++j)
+		return;
+	}
+	for (std::uint8_t x = 0; x < 8; ++x)
+	{
+		for (std::uint8_t y = 0; y < 8; ++y)
 		{
-			if (CanPlaceHWall({ i, j }))
+			const Move hMove = { EMoveType::HorizontalWall, x, y };
+			if (CanPlaceHWall({ x, y }) && WallCanBePlacable(hMove))
 			{
-				moves.emplace_back(EMoveType::HorizontalWall, i, j);
+				moves.emplace_back(EMoveType::HorizontalWall, x, y);
 			}
-			if (CanPlaceVWall({ i, j }))
+
+			const Move vMove = { EMoveType::VerticalWall, x, y };
+			if (CanPlaceVWall({ x, y }) && WallCanBePlacable(vMove))
 			{
-				moves.emplace_back(EMoveType::VerticalWall, i, j);
+				moves.emplace_back(EMoveType::VerticalWall, x, y);
 			}
 		}
 	}
@@ -302,11 +335,11 @@ bool Game::IsBlocked(std::uint8_t position, EDirection direction) const noexcept
 		{
 			return true;
 		}
-		if (y < 8 && HasVWall(y * 8 + (x + 1)))
+		if (y < 8 && HasVWall(y * 8 + x))
 		{
 			return true;
 		}
-		if (y > 0 && HasVWall((y -1) * 8 +(x + 1)))
+		if (y > 0 && HasVWall((y -1) * 8 + x ))
 		{
 			return true;
 		}
@@ -332,7 +365,7 @@ bool Game::IsBlocked(std::uint8_t position, EDirection direction) const noexcept
 		}
 		if (x > 0 && HasHWall(y * 8 + (x - 1)))
 		{
-
+			return true;
 		}
 		if (x < 8 && HasHWall(y * 8 + x))
 		{
@@ -361,95 +394,56 @@ std::int8_t Game::GetOffset(EDirection direction) const noexcept
 
 
 
-bool Game::HasPath(std::uint8_t playerIndex)
+bool Game::HasPath(std::uint8_t playerIndex) const noexcept
 {
-	std::array<std::uint8_t, 81> discovered;
-	std::queue<std::uint8_t> toDiscover;
-	std::uint8_t currentPos;
-	if (playerIndex == 0)
+	const std::uint8_t startPos = m_players[playerIndex].GetIndexPosition();
+	const std::uint8_t goalY = (playerIndex == 0) ? 8 : 0;
+
+	if (startPos / 9 == goalY)
 	{
-		currentPos = m_players[0].GetIndexPosition();
-	}
-	else
-	{
-		currentPos = m_players[1].GetIndexPosition();
+		return true;
 	}
 
-	auto HasVisited = [&discovered](std::uint8_t posIndex)
-		{
-			auto it = std::find(discovered.begin(), discovered.end(), posIndex);
-			return it != discovered.end();
-		};
+	std::array<bool, 81> visited{};
+	std::array<std::uint8_t, 81> queue{};
+	std::uint8_t head = 0;
+	std::uint8_t tail = 0;
 
-	auto EDirectionToUint8_t = [this, currentPos](EDirection move)
+	visited[startPos] = true;
+	queue[tail++] = startPos;
+
+	while (head < tail)
+	{
+		const std::uint8_t curr = queue[head++];
+
+		for (const auto& [dir, offset] : m_directions)
 		{
-			std::uint8_t result = 0;
-			switch (move)
+			if (IsBlocked(curr, dir))
 			{
-			case EDirection::Left:
-				result = currentPos - 1;
-				break;
-			case EDirection::Right:
-				result = currentPos + 1;
-				break;
-			case EDirection::Top:
-				result = currentPos - 9;
-				break;
-			case EDirection::Down:
-				result = currentPos + 9;
-				break;
-			default:
-				break;
-			}
-			return result;
-		};
-
-	auto IsGoalPlayer = [](std::uint8_t playerIndex, std::uint8_t posIndex)
-		{
-			return (playerIndex == 0 && posIndex / 9 >= 8) || (playerIndex == 1 && posIndex / 9 < 1);
-		};
-
-	auto TestMove = [this, &toDiscover, &EDirectionToUint8_t](std::uint8_t posIndex, EDirection move)
-		{
-			if (IsBlocked(posIndex, move) ||
-				posIndex % 9 == 0 && move == EDirection::Left ||
-				posIndex % 9 == 8 && move == EDirection::Right ||
-				posIndex / 9 >= 8 && move == EDirection::Down ||
-				posIndex / 9 < 1 && move == EDirection::Top)
-			{
-				return;
+				continue;
 			}
 
-			toDiscover.push(EDirectionToUint8_t(move));
-		};
+			const std::uint8_t next = static_cast<std::uint8_t>(curr + offset);
+			if (visited[next])
+			{
+				continue;
+			}
 
-	toDiscover.push(currentPos);
-	std::uint8_t i = 0;
-	bool hasGoalAchievedPlayer = false;
+			if (next / 9 == goalY)
+			{
+				return true;
+			}
 
-
-	while (!HasVisited(currentPos) && !hasGoalAchievedPlayer)
-	{
-		TestMove(currentPos, EDirection::Top);
-		TestMove(currentPos, EDirection::Down);
-		TestMove(currentPos, EDirection::Left);
-		TestMove(currentPos, EDirection::Right);
-
-		discovered[i] = currentPos;
-		i += 1;
-		toDiscover.pop();
-		currentPos = toDiscover.front();
-
-		hasGoalAchievedPlayer = IsGoalPlayer(playerIndex, currentPos);
+			visited[next] = true;
+			queue[tail++] = next;
+		}
 	}
 
-	return hasGoalAchievedPlayer;
+	return false;
 }
 
 void Game::GetLegalsPawnMoves(std::vector<Move>& moves) const 
 {
-	// A REVOIR, IL FAUT UNIQUEMENT VOIR DES LES 4 DIRECTIONS ET GERER LES SAUTS
-
 	std::uint8_t myPos = m_players[m_currentPlayerId].GetIndexPosition();
 	std::uint8_t oppPos = m_players[1 - m_currentPlayerId].GetIndexPosition();
 
@@ -463,11 +457,40 @@ void Game::GetLegalsPawnMoves(std::vector<Move>& moves) const
 
 		const std::uint8_t nextPos = static_cast<std::uint8_t>(myPos + offset);
 
-		// DIFFERENTS CAS A GERER
-	}
+		if (nextPos != oppPos)
+		{
+			moves.emplace_back(EMoveType::MovePawn, nextPos);
+			continue;
+		}
 
-	//if (IsValidPawn(j * 9 + i))
-	//{
-	//	moves.emplace_back(EMoveType::MovePawn, i, j);
-	//}
+		if (!IsBlocked(oppPos, dir))
+		{
+			moves.emplace_back(EMoveType::MovePawn, static_cast<std::uint8_t>(oppPos + offset));
+		}
+		else
+		{
+			if (dir == EDirection::Down || dir == EDirection::Top)
+			{
+				if (!IsBlocked(oppPos, EDirection::Left))
+				{
+					moves.emplace_back(EMoveType::MovePawn, static_cast<std::uint8_t>(oppPos - 1));
+				}
+				if (!IsBlocked(oppPos, EDirection::Right))
+				{
+					moves.emplace_back(EMoveType::MovePawn, static_cast<std::uint8_t>(oppPos + 1));
+				}
+			}
+			else
+			{
+				if (!IsBlocked(oppPos, EDirection::Top))
+				{
+					moves.emplace_back(EMoveType::MovePawn, static_cast<std::uint8_t>(oppPos - 9));
+				}
+				if (!IsBlocked(oppPos, EDirection::Down))
+				{
+					moves.emplace_back(EMoveType::MovePawn, static_cast<std::uint8_t>(oppPos + 9));
+				}
+			}
+		}
+	}
 }
