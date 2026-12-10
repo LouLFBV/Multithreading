@@ -34,10 +34,9 @@ public:
 	[[nodiscard]] const inline Cell GetPlayer2() const noexcept { return m_players[1]; }
 	[[nodiscard]] const inline std::array<Cell,2> GetPlayers() const noexcept { return m_players; }
 
-	[[nodiscard]] bool inline HasPlayer1Won() const noexcept { return m_players[0].GetY() == 8; }
-	[[nodiscard]] bool inline HasPlayer2Won() const noexcept { return m_players[1].GetY() == 0; }
+	[[nodiscard]] bool HasPlayerWon(std::uint8_t playerId) const noexcept;
 
-	[[nodiscard]] bool inline IsGameOver() const noexcept { return HasPlayer1Won() || HasPlayer2Won(); }
+	[[nodiscard]] bool inline IsGameOver() const noexcept { return HasPlayerWon(0) || HasPlayerWon(1); }
 
 	[[nodiscard]] bool IsValid(Move candidateMove) noexcept;
 	[[nodiscard]] bool inline IsValidPawn(std::uint8_t positionIndex) const noexcept { return !HasPawn(positionIndex);	}

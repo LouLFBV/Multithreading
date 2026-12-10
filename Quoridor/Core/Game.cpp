@@ -212,6 +212,18 @@ bool Game::CanPlaceVWall(Cell cellTested) const noexcept
 }
 
 
+bool Game::HasPlayerWon(std::uint8_t playerId) const noexcept
+{
+	if (playerId == 0)
+	{
+		return m_players[0].GetY() == 8; 
+	}
+	else
+	{
+		return m_players[1].GetY() == 0; 
+	}
+}
+
 bool Game::IsValid(Move candidateMove) noexcept
 {
 	const std::uint8_t indexPositionCandidateMove = candidateMove.GetPosition();
