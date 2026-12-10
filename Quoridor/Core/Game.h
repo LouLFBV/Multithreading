@@ -30,22 +30,22 @@ class Game
 public:
 	Game();
 
-	[[nodiscard]] const Cell GetPlayer1() const noexcept;
-	[[nodiscard]] const Cell GetPlayer2() const noexcept;
-	[[nodiscard]] const std::array<Cell,2> GetPlayers() const noexcept;
+	[[nodiscard]] const inline Cell GetPlayer1() const noexcept	{ return m_players[0];}
+	[[nodiscard]] const inline Cell GetPlayer2() const noexcept { return m_players[1]; }
+	[[nodiscard]] const inline std::array<Cell,2> GetPlayers() const noexcept { return m_players; }
 
-	[[nodiscard]] bool HasPlayer1Won() const noexcept;
-	[[nodiscard]] bool HasPlayer2Won() const noexcept;
+	[[nodiscard]] bool inline HasPlayer1Won() const noexcept { return m_players[0].GetY() == 8; }
+	[[nodiscard]] bool inline HasPlayer2Won() const noexcept { return m_players[1].GetY() == 0; }
 
-	[[nodiscard]] bool IsGameOver() const noexcept;
+	[[nodiscard]] bool inline IsGameOver() const noexcept { return HasPlayer1Won() || HasPlayer2Won(); }
 
-	[[nodiscard]] bool IsValid(Move candidateMove) noexcept; // A
-	[[nodiscard]] bool IsValidPawn(std::uint8_t positionIndex) const noexcept; // B
+	[[nodiscard]] bool IsValid(Move candidateMove) noexcept;
+	[[nodiscard]] bool inline IsValidPawn(std::uint8_t positionIndex) const noexcept { return !HasPawn(positionIndex);	}
 	// Verifie si le mur peut être pausé et s'il ne bloque personne
-	[[nodiscard]] bool IsValidWall(Move moveWall) noexcept; // C
+	[[nodiscard]] bool IsValidWall(Move moveWall) noexcept;
 
-	[[nodiscard]] std::uint8_t GetCurrentPlayerId() const noexcept;
-	void SetCurrentPlayerId(std::uint8_t newCurrentPlayerId) noexcept;
+	[[nodiscard]] std::uint8_t inline GetCurrentPlayerId() const noexcept { return m_currentPlayerId; }
+	void inline SetCurrentPlayerId(std::uint8_t newCurrentPlayerId) noexcept { m_currentPlayerId = newCurrentPlayerId; }
 
 	[[nodiscard]] bool UseWall(Move wallMove, std::uint8_t playerId) noexcept;
 	[[nodiscard]] bool UseWall(Move wallMove) noexcept;
@@ -58,24 +58,24 @@ public:
 
 	bool MakeMove(Move newMove) noexcept;
 
-private:
-	[[nodiscard]] std::vector<Move> GetLegalsMoves(); // 1 avec l'iD du player qui joue
+	[[nodiscard]] std::vector<Move> GetLegalsMoves(); 
+	[[nodiscard]] void GetLegalsMoves(std::vector<Move>& moves); 
 
-	[[nodiscard]] void GetLegalsWallsMoves(std::vector<Move>& moves) ; // 2
-	[[nodiscard]] bool CanPlaceHWall(Cell cellTested) const noexcept; // 3
-	[[nodiscard]] bool CanPlaceVWall(Cell cellTested) const noexcept; // 4
+private:
+
+	[[nodiscard]] void GetLegalsWallsMoves(std::vector<Move>& moves);
+	[[nodiscard]] bool CanPlaceHWall(Cell cellTested) const noexcept;
+	[[nodiscard]] bool CanPlaceVWall(Cell cellTested) const noexcept; 
 
 	[[nodiscard]] bool HasPath(std::uint8_t playerIndex) const noexcept;
 
-	[[nodiscard]] void GetLegalsPawnMoves(std::vector<Move>& moves) const; // 5
+	[[nodiscard]] void GetLegalsPawnMoves(std::vector<Move>& moves) const;
 
-	[[nodiscard]] bool HasHWall(std::uint8_t bitIndex) const noexcept; //6, 10
-	[[nodiscard]] bool HasVWall(std::uint8_t bitIndex) const noexcept; //7, 11
-	[[nodiscard]] bool HasPawn(std::uint8_t positionIndex) const noexcept; //8
+	[[nodiscard]] bool HasHWall(std::uint8_t bitIndex) const noexcept;
+	[[nodiscard]] bool HasVWall(std::uint8_t bitIndex) const noexcept;
+	[[nodiscard]] bool HasPawn(std::uint8_t positionIndex) const noexcept;
 
-	[[nodiscard]] bool IsBlocked(std::uint8_t position, EDirection direction) const noexcept; //9 
-
-	[[nodiscard]] std::int8_t GetOffset(EDirection direction) const noexcept;
+	[[nodiscard]] bool IsBlocked(std::uint8_t position, EDirection direction) const noexcept;
 
 	static constexpr std::array<DirOffset, 4> m_directions = { {
 		{EDirection::Down, 9},
@@ -87,12 +87,12 @@ private:
 	std::uint64_t m_hWallsPosition = 0;
 	std::uint64_t m_vWallsPosition = 0;
 
-	std::array<Cell, 2> m_players { (4, 0), (4, 8) };
+	std::array<Cell, 2> m_players { (4, 0), (4, 8) }; // peut être un uint8_t _pawn[2]
 
-	std::array<std::uint8_t, 2> m_wallsLeft{ 10, 10 };
+	std::array<std::uint8_t, 2> m_wallsLeft{ 10, 10 }; // peut être un uint8_t _pawn[2]
 	
 
 	std::uint8_t m_currentPlayerId = 0;
 };
-
+         
 #endif
