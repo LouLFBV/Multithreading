@@ -58,8 +58,8 @@ public:
 
 	bool MakeMove(Move newMove) noexcept;
 
-private:
 	[[nodiscard]] std::vector<Move> GetLegalsMoves(); // 1 avec l'iD du player qui joue
+private:
 
 	[[nodiscard]] void GetLegalsWallsMoves(std::vector<Move>& moves) ; // 2
 	[[nodiscard]] bool CanPlaceHWall(Cell cellTested) const noexcept; // 3
