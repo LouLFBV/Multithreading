@@ -32,6 +32,7 @@ public:
 	[[nodiscard]] bool IsValidWall(std::uint8_t positionIndex) const noexcept; // C
 
 	[[nodiscard]] std::vector<Move> GetLegalsMoves() const noexcept; // 1 avec l'iD du player qui joue
+	[[nodiscard]] std::vector<Move> GetLegalsMoves(const std::stack<Move>& moveHistory, bool isPlayer1Turn) const noexcept;
 
 private:
 	
