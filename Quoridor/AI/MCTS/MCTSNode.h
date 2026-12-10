@@ -1,4 +1,7 @@
+#ifndef MCTSNODE_H
+#define MCTSNODE_H
 #pragma once
+
 #include <cstdint>
 #include <vector>
 #include <utility>
@@ -45,3 +48,5 @@ struct Node //min : 53 octets max : 319 octets
 	}
 
 };
+
+#endif // !MCTSNODE_H
