@@ -47,7 +47,7 @@ public:
 		return sommResults / static_cast<float>(numberVisits);
 	}
 
-	//Demander c'est quoi ln(NParent) et N (Nombre de Parent ou le N du parent)  ?
+	
 	[[nodiscard]] float uctSquare(float lnParent, std::uint16_t numberVisits, std::int16_t sommResults)
 	{
 		float resultAverage = average(numberVisits, sommResults);
@@ -59,20 +59,7 @@ public:
 		return average(numberVisits, sommResults) + UCT_CONST * std::sqrtf(std::log(nParents) / numberVisits);
 	}
 
-	void selection()
-	{
-
-	}
-
-	void expansion(Node* currentNode)
-	{
-		 
-	}
-
-	void simulation();
-
 	
-
 	void loop()
 	{
 		history_.push(
@@ -95,13 +82,15 @@ public:
 
 			//frees the memory allocated for possibleMoves (its capacity and size are now 0; the vector is now only 32 bytes)
 			it->ClearPossibleMoves();
+
+			ExecuteAllBackPropagation(it->firstChildIndex_, it->numChildrens_);
 		}
-		ExecuteAllBackPropagation(it->firstChildIndex_, it->numChildrens_);
+		
 		history_.push(EvaluateAllUCT(it->firstChildIndex_, it->numChildrens_).second);
-		while ()
+		/*while ()
 		{
 			currentIndex = history_.top();
-		}
+		}*/
 	}
 
 	bool nodeHasAllChildrens(const Node& nodeParent) const noexcept
@@ -283,7 +272,7 @@ public:
 		}
 	}
 
-	//On évalue l'UCT pour chaque noeud enfant tant qu'un parent à tous ses enfants
+	
 	std::pair<float, std::uint16_t> EvaluateAllUCT(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens)
 	{
 		float bestUCT = 0.0f;
@@ -294,7 +283,7 @@ public:
 			//Exception
 		}
 
-		float logNparent = std::logf(itParent->n_);
+		float lnNparent = std::logf(itParent->n_);
 		for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
 		{
 			std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
@@ -304,7 +293,7 @@ public:
 				//Exception
 			}
 
-			float uct = uctSquare(logNparent, it->n_, it->w_);
+			float uct = uctSquare(lnNparent, it->n_, it->w_);
 			
 			if (uct > bestUCT)
 			{
