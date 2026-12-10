@@ -44,7 +44,6 @@ public:
 	[[nodiscard]] bool IsValidWall(Move moveWall) noexcept;
 
 	[[nodiscard]] std::uint8_t inline GetCurrentPlayerId() const noexcept { return m_currentPlayerId; }
-	void inline SetCurrentPlayerId(std::uint8_t newCurrentPlayerId) noexcept { m_currentPlayerId = newCurrentPlayerId; }
 
 	[[nodiscard]] bool UseWall(Move wallMove, std::uint8_t playerId) noexcept;
 	[[nodiscard]] bool UseWall(Move wallMove) noexcept;

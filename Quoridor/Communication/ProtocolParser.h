@@ -19,12 +19,12 @@ enum class ECommand : std::uint8_t
 class ProtocolParser
 {
 public:
-	ProtocolParser(AIController* ai);
-	~ProtocolParser();
+	explicit ProtocolParser(std::unique_ptr<AIController> ai);
+	~ProtocolParser() = default;
 	void ReadCommand() const;
 
 private:
-	AIController* m_aiController;
+	std::unique_ptr<AIController> m_aiController;
 
 	void InterpreteCommand(AIController* ai, ECommand command, std::uint8_t element1, std::uint32_t element2 = 0, char typeOfShot = '0') const;
 };

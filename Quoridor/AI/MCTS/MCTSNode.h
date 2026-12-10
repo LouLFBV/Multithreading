@@ -19,6 +19,8 @@ struct Node
 	std::vector<std::pair<char, Vec2>> possibleMoves_;
 	std::pair<char, Vec2> currentMove_{};
 
+	Node() = default;
+
 	//root Node
 	Node(std::vector<std::pair<char, Vec2>> possibleMoves)
 		: possibleMoves_(std::move(possibleMoves))

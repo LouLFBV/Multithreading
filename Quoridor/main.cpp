@@ -10,7 +10,7 @@ int main()
 	try
 	{
 		// Obligatoire : new car ~ProtocolParser() appelle delete m_aiController
-		ProtocolParser parser(new AIController());
+		ProtocolParser parser(std::make_unique<AIController>());
 		parser.ReadCommand();
 	}
 	catch (const std::exception& e)
