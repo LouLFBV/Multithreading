@@ -48,10 +48,10 @@ public:
 	}
 
 	//Demander c'est quoi ln(NParent) et N (Nombre de Parent ou le N du parent)  ?
-	[[nodiscard]] float uctSquare(uint16_t nParents, std::uint16_t numberVisits, std::int16_t sommResults)
+	[[nodiscard]] float uctSquare(float lnParent, std::uint16_t numberVisits, std::int16_t sommResults)
 	{
 		float resultAverage = average(numberVisits, sommResults);
-		return (resultAverage * resultAverage) + (UCT_CONST * UCT_CONST) * (std::log(nParents) / numberVisits);
+		return (resultAverage * resultAverage) + (UCT_CONST * UCT_CONST) * (lnParent / numberVisits);
 	}
 
 	[[nodiscard]] float uctDefault(uint16_t nParents, std::uint16_t numberVisits, std::int16_t sommResults)
@@ -288,6 +288,13 @@ public:
 	{
 		float bestUCT = 0.0f;
 		std::uint16_t bestIndex;
+		auto itParent = std::find(tree_.begin(), tree_.end(), GetNode(GetNode(firstChildrenIndex).parentIndex_.value()));
+		if (itParent == tree_.end())
+		{
+			//Exception
+		}
+
+		float logNparent = std::logf(itParent->n_);
 		for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
 		{
 			std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
@@ -296,10 +303,12 @@ public:
 			{
 				//Exception
 			}
+
+			float uct = uctSquare(logNparent, it->n_, it->w_);
 			
-			if (it->uct_ > bestUCT)
+			if (uct > bestUCT)
 			{
-				bestUCT = it->uct_;
+				bestUCT = uct;
 				bestIndex = currentChildrenIndex;
 			}
 		}

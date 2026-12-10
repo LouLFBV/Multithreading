@@ -10,7 +10,7 @@ struct Node //min : 53 octets max : 319 octets
 {
 	uint16_t n_{};    //2 octets
 	int16_t w_{};	 // 2 octets
-	float uct_{};	// 4 octets
+	//float uct_{};	// 4 octets
 
 	std::optional<std::uint16_t> parentIndex_ = std::nullopt; // 8 octets
 	std::uint16_t firstChildIndex_; //2 octets
