@@ -1,16 +1,30 @@
 #include "Move.h"
 
-Move::Move(EMoveType moveType, std::uint8_t x, std::uint8_t y)
+Move::Move(EMoveType moveType, std::uint8_t x, std::uint8_t y) noexcept
 	: m_movePlayed(
 		static_cast<std::uint16_t>(moveType) << 8 |
-		static_cast<std::uint16_t>(x & 0x0f) << 4 |
-		static_cast<std::uint16_t>(y & 0x0f)
+		static_cast<std::uint16_t>(y & 0x0f) << 4 |
+		static_cast<std::uint16_t>(x & 0x0f)
 	)
+{}
+
+Move::Move(EMoveType moveType, std::uint8_t positionIndex) noexcept : Move(
+	moveType,
+	static_cast<std::uint8_t>((moveType == EMoveType::MovePawn) ? (positionIndex % 9) : (positionIndex % 8)),
+	static_cast<std::uint8_t>((moveType == EMoveType::MovePawn) ? (positionIndex / 9) : (positionIndex / 8))
+)
 {}
 
 std::uint8_t Move::GetPosition() const noexcept
 {
-	return GetY() * 9 + GetX();
+	if (GetMoveType() == EMoveType::MovePawn)
+	{
+		return GetY() * 9 + GetX();
+	}
+	else
+	{
+		return GetY() * 8 + GetX();
+	}
 }
 
 EMoveType Move::GetMoveType() const noexcept
