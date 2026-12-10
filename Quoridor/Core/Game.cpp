@@ -5,57 +5,11 @@
 Game::Game() : m_players(( 4, 0 ),( 4,8 )), m_currentPlayerId(0), m_hWallsPosition(0), m_vWallsPosition(0), m_wallsLeft(10, 10)
 {}
 
-
-const Cell Game::GetPlayer1() const noexcept
-{
-	return m_players[0];
-}
-
-const Cell Game::GetPlayer2() const noexcept
-{
-	return m_players[1];
-}
-
-const std::array<Cell, 2> Game::GetPlayers() const noexcept
-{
-	return m_players;
-}
-
-bool Game::HasPlayer1Won() const noexcept
-{
-	return m_players[0].GetY() == 8;
-}
-
-bool Game::HasPlayer2Won() const noexcept
-{
-	return m_players[1].GetY() == 0;
-}
-
-bool Game::IsGameOver() const noexcept
-{
-	return HasPlayer1Won() || HasPlayer2Won();
-}
-
-bool Game::IsValidPawn(std::uint8_t positionIndex) const noexcept
-{
-	return !HasPawn(positionIndex);
-}
-
 bool Game::IsValidWall(Move moveWall) noexcept
 {
 	const Cell wallCell = { moveWall.GetX(), moveWall.GetY()};
 	const bool espaceOK = (moveWall.GetMoveType() == EMoveType::HorizontalWall) ? CanPlaceHWall(wallCell) : CanPlaceVWall(wallCell);
 	return espaceOK && WallCanBePlacable(moveWall);
-}
-
-std::uint8_t Game::GetCurrentPlayerId() const noexcept
-{
-	return m_currentPlayerId;
-}
-
-void Game::SetCurrentPlayerId(std::uint8_t newCurrentPlayerId) noexcept
-{
-	m_currentPlayerId = newCurrentPlayerId;
 }
 
 bool Game::UseWall(Move wallMove) noexcept
@@ -82,6 +36,7 @@ bool Game::WallCanBePlacable(Move wallMove) noexcept
 
 	if (wallMove.GetMoveType() == EMoveType::VerticalWall)
 	{
+		// Créer une copie de game et faire le teste sur la copie
 		m_vWallsPosition |= mask;
 		result = HasPath(0) && HasPath(1);
 		m_vWallsPosition &= ~mask;
@@ -151,7 +106,7 @@ bool Game::MakeMove(Move newMove) noexcept
 		if (!UseWall(newMove, m_currentPlayerId))
 		{
 			return false;
-		}
+		} 
 	}
 
 	m_currentPlayerId = 1 - m_currentPlayerId;
@@ -162,10 +117,15 @@ std::vector<Move> Game::GetLegalsMoves()
 {
 	std::vector<Move> legalsMoves;
 
-	GetLegalsPawnMoves(legalsMoves);
-	GetLegalsWallsMoves(legalsMoves);
+	GetLegalsMoves(legalsMoves);
 
 	return legalsMoves;
+}
+
+void Game::GetLegalsMoves(std::vector<Move>& moves)
+{
+	GetLegalsPawnMoves(moves);
+	GetLegalsWallsMoves(moves);
 }
 
 void Game::GetLegalsWallsMoves(std::vector<Move>& moves)
@@ -205,11 +165,7 @@ bool Game::CanPlaceHWall(Cell cellTested) const noexcept
 
 	std::uint8_t bitIndex = y * 8 + x;
 
-	if ((m_hWallsPosition & (1ULL << bitIndex)) != 0)
-	{
-		return false;
-	}
-	if ((m_vWallsPosition & (1ULL << bitIndex)) != 0)
+	if (HasHWall(bitIndex) || HasVWall(bitIndex))
 	{
 		return false;
 	}
@@ -238,11 +194,7 @@ bool Game::CanPlaceVWall(Cell cellTested) const noexcept
 
 	std::uint8_t bitIndex = cellTested.GetY() * 8 + cellTested.GetX();
 
-	if ((m_vWallsPosition & (1ULL << bitIndex)) != 0)
-	{
-		return false;
-	}
-	if ((m_hWallsPosition & (1ULL << bitIndex)) != 0)
+	if (HasHWall(bitIndex) || HasVWall(bitIndex))
 	{
 		return false;
 	}
@@ -260,6 +212,18 @@ bool Game::CanPlaceVWall(Cell cellTested) const noexcept
 }
 
 
+bool Game::HasPlayerWon(std::uint8_t playerId) const noexcept
+{
+	if (playerId == 0)
+	{
+		return m_players[0].GetY() == 8; 
+	}
+	else
+	{
+		return m_players[1].GetY() == 0; 
+	}
+}
+
 bool Game::IsValid(Move candidateMove) noexcept
 {
 	const std::uint8_t indexPositionCandidateMove = candidateMove.GetPosition();
@@ -275,10 +239,10 @@ bool Game::IsValid(Move candidateMove) noexcept
 
 bool Game::HasHWall(std::uint8_t bitIndex) const noexcept
 {
-	if (bitIndex >= 64)
-	{
-		return false;
-	}
+	//if (bitIndex >= 64)
+	//{
+	//	return false;
+	//}
 	if ((m_hWallsPosition & (1ULL << bitIndex)) != 0)
 	{
 		return true;
@@ -288,10 +252,10 @@ bool Game::HasHWall(std::uint8_t bitIndex) const noexcept
 
 bool Game::HasVWall(std::uint8_t bitIndex) const noexcept
 {
-	if (bitIndex >= 64)
-	{
-		return false;
-	}
+	//if (bitIndex >= 64)
+	//{
+	//	return false;
+	//}
 	if ((m_vWallsPosition & (1ULL << bitIndex)) != 0)
 	{
 		return true;
@@ -376,23 +340,6 @@ bool Game::IsBlocked(std::uint8_t position, EDirection direction) const noexcept
 	return false;
 }
 
-std::int8_t Game::GetOffset(EDirection direction) const noexcept
-{
-	switch (direction)
-	{
-	case EDirection::Left:
-		return -1;
-	case EDirection::Right:
-		return 1;
-	case EDirection::Top:
-		return -9;
-	case EDirection::Down:
-		return 9;
-	}
-	return 0;
-}
-
-
 
 bool Game::HasPath(std::uint8_t playerIndex) const noexcept
 {
@@ -404,7 +351,7 @@ bool Game::HasPath(std::uint8_t playerIndex) const noexcept
 		return true;
 	}
 
-	std::array<bool, 81> visited{};
+	std::array<bool, 81> visited{}; // remplacer par un uint128_t ou bitset
 	std::array<std::uint8_t, 81> queue{};
 	std::uint8_t head = 0;
 	std::uint8_t tail = 0;
