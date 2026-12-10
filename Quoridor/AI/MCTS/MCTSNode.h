@@ -18,21 +18,23 @@ struct Node //min : 53 octets max : 319 octets
 
 	std::vector<Move> possibleMoves_; // min 32 octet max : 298 octets
 	Move currentMove_{}; // 2 octets
-	bool isplayer1Turn_ = false;
+	std::uint8_t player_{};
+	Game game_;
 
 	//root Node
-	Node(bool isplayer1Turn, std::vector<Move>&& possibleMoves )
-		: isplayer1Turn_(isplayer1Turn)
-		, possibleMoves_(std::move(possibleMoves))
+	Node(const Game& game, std::vector<Move>&& possibleMoves )
+		: game_(game), possibleMoves_(std::move(possibleMoves))
 	{
 	};
 
 	//Children Node
-	Node(std::uint16_t parent,bool isPlayer1Turn, Move currentMove, std::vector<Move>&& possibleMoves)
-		: parentIndex_(parent)
-		, isplayer1Turn_(!isPlayer1Turn)
+	Node(Game game, std::uint16_t parent /*std::uint8_t player, Move currentMove, std::vector<Move>&& possibleMoves*/)
+		: game_(game)
+		, parentIndex_(parent)
+		/*, parentIndex_(parent)
+		, player_(player)
 		, currentMove_(currentMove)
-		, possibleMoves_(std::move(possibleMoves))
+		, possibleMoves_(std::move(possibleMoves))*/
 
 	{
 	};

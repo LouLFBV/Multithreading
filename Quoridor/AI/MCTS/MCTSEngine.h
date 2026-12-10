@@ -92,6 +92,8 @@ public:
 		{
 			CreateAllChildrens((*it));
 			ExecuteAllPlayouts(it->firstChildIndex_, it->numChildrens_);
+
+			//frees the memory allocated for possibleMoves (its capacity and size are now 0; the vector is now only 32 bytes)
 			it->ClearPossibleMoves();
 		}
 		ExecuteAllBackPropagation(it->firstChildIndex_, it->numChildrens_);
@@ -134,15 +136,12 @@ public:
 		nodeParent.firstChildIndex_ = tree_.size();
 		std::uint8_t numFuturChildren = nodeParent.possibleMoves_.size();
 		std::uint16_t indexParent = GetId(nodeParent);
-		bool isPlayer1Turn = nodeParent.isplayer1Turn_;
 		
-
 		std::random_device rd;
 		std::mt19937 gen(rd());
 		std::uniform_int_distribution<> dist(0, numFuturChildren - 1);
 		std::vector<std::uint8_t> numFuturChildrens;
 		numFuturChildrens.reserve(numFuturChildren);
-		
 
 		while (!nodeHasAllChildrens(nodeParent))
 		{
@@ -158,28 +157,16 @@ public:
 			numFuturChildrens.push_back(randomMove);
 
 			Move currentMoveChild = nodeParent.possibleMoves_[randomMove];
-
-
-			std::stack<Move> moveHistory;
-			std::stack<std::uint16_t> copyHistory = history_;
-
-			moveHistory.push(currentMoveChild);
-			while (GetNode(copyHistory.top()).parentIndex_ != std::nullopt)
-			{
-				moveHistory.push(GetNode(copyHistory.top()).currentMove_);
-				copyHistory.pop();
-			}
-
-			//Voir si on va pas changer pour un std::uint8_t au lieu d'un bool
-			Node nodeChild(indexParent, isPlayer1Turn, currentMoveChild, game_->GetLegalsMoves(moveHistory, !isPlayer1Turn));
+			
+			Node nodeChild((*game_), indexParent);
+			nodeChild.game_.MakeMove(currentMoveChild);
+			nodeChild.player_ = nodeChild.game_.GetCurrentPlayerId();
+			nodeChild.currentMove_ = currentMoveChild;
+			nodeChild.possibleMoves_ = std::move(nodeChild.game_.GetLegalsMoves());
 
 			nodeParent.numChildrens_ += 1;
-
 			tree_.push_back(nodeChild);
 		}
-
-		//frees the memory allocated for possibleMoves (its capacity and size are now 0; the vector is now only 32 bytes)
-		nodeParent.ClearPossibleMoves();
 	}
 
 	std::int16_t ExecutePlayout(std::uint32_t nodeIndex)
@@ -212,16 +199,16 @@ public:
 		const std::uint8_t goalPlayer1 = 8;
 		const std::uint8_t goalPlayer2 = 0;
 
-		std::stack<Move> movePlayed;
-		bool isPlayer1Turn = it->isplayer1Turn_;
-		movePlayed.push(moveToMake(it->possibleMoves_));//P1
+		//std::stack<Move> movePlayed;
+		//bool isPlayer1Turn = it->isplayer1Turn_;
+		//movePlayed.push(moveToMake(it->possibleMoves_));//P1
 
 
-		while (player1.GetY() != goalPlayer1 || player2.GetY() != goalPlayer2 || countMove != maxMoves_)
+		while (game_->GetPlayer1().GetY() != goalPlayer1 || game_->GetPlayer2().GetY() != goalPlayer2 || countMove != maxMoves_)
 		{
-			movePlayed.push(moveToMake(game_->GetLegalsMoves(movePlayed, !isPlayer1Turn)));//P2
-			countMove += 1;
-			movePlayed.push(moveToMake(game_->GetLegalsMoves(movePlayed, isPlayer1Turn)));//P1
+			//movePlayed.push(moveToMake(game_->GetLegalsMoves(movePlayed, !isPlayer1Turn)));//P2
+			//countMove += 1;
+			//movePlayed.push(moveToMake(game_->GetLegalsMoves(movePlayed, isPlayer1Turn)));//P1
 		}
 		
 		std::int16_t result;
@@ -299,7 +286,7 @@ public:
 		}
 	}
 
-	//Si plusieurs UCT sont égaux ?
+	//On évalue l'UCT pour chaque noeud enfant tant qu'un parent à tous ses enfants
 	std::pair<float, std::uint16_t> EvaluateAllUCT(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens)
 	{
 		float bestUCT = 0.0f;
