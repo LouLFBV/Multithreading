@@ -193,36 +193,33 @@ public:
 				return (*it);
 			};
 
-		Cell player1 = game_->GetPlayer1();
-		Cell player2 = game_->GetPlayer2();
+		
 		std::uint8_t countMove = movesPlayed_;
-		const std::uint8_t goalPlayer1 = 8;
-		const std::uint8_t goalPlayer2 = 0;
+		Game game = it->game_;
+		std::vector<Move>possibleMove = it->possibleMoves_;
 
-		//std::stack<Move> movePlayed;
-		//bool isPlayer1Turn = it->isplayer1Turn_;
-		//movePlayed.push(moveToMake(it->possibleMoves_));//P1
-
-
-		while (game_->GetPlayer1().GetY() != goalPlayer1 || game_->GetPlayer2().GetY() != goalPlayer2 || countMove != maxMoves_)
+		while (it->game_.IsGameOver() || countMove != maxMoves_)
 		{
-			//movePlayed.push(moveToMake(game_->GetLegalsMoves(movePlayed, !isPlayer1Turn)));//P2
-			//countMove += 1;
-			//movePlayed.push(moveToMake(game_->GetLegalsMoves(movePlayed, isPlayer1Turn)));//P1
+			//P1
+			game.MakeMove(moveToMake(possibleMove));
+			game.GetLegalsMoves(possibleMove);
+			//P2
+			game.MakeMove(moveToMake(possibleMove));
+			game.GetLegalsMoves(possibleMove);
+
+			countMove += 1;
 		}
 		
 		std::int16_t result;
-
-		//Demander au prof c'est par rapport à quoi qu'on sait si notre Node à gagné ou non
 		if (countMove == maxMoves_)
 		{
 			result = 0;
 		}
-		else if(/*player1 win*/)
+		else if(it->game_.HasPlayerWon(it->player_))
 		{
 			result = 1;
 		}
-		else if(/*player 2 win*/)
+		else 
 		{
 			result = -1;
 		}
