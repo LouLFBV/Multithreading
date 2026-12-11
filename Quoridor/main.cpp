@@ -1,16 +1,8 @@
-// main.cpp
 #include "Communication/ProtocolParser.h"
 #include "Application/AIController.h"
 #include "Utils/Logger.h"
 
 #include <exception>
-
-#include <cstdint>
-#include <array>
-#include <print>
-#include <ranges>
-#include <vector>
-#include <iostream>
 
 int main()
 {
