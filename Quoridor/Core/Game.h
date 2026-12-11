@@ -34,6 +34,56 @@ struct PathAnalysis
 };
 
 
+
+namespace GameHelpers
+{
+	static consteval std::array<std::uint64_t, 64> BuildHOverlap() noexcept
+	{
+		std::array<std::uint64_t, 64> table{};
+		for (std::uint8_t x = 0; x < 8; ++x)
+		{
+			for (std::uint8_t y = 0; y < 8; ++y)
+			{
+				const std::uint8_t indexPosition = y * 8 + x;
+				std::uint64_t mask = (1ULL << indexPosition);
+				if (x > 0)
+				{
+					mask |= (1ULL << (indexPosition - 1));
+				}
+				if (x < 7)
+				{
+					mask |= (1ULL << (indexPosition + 1));
+				}
+				table[indexPosition] = mask;
+			}
+		}
+		return table;
+	};
+
+	static consteval std::array<std::uint64_t, 64> BuildVOverlap() noexcept
+	{
+		std::array<std::uint64_t, 64> table{};
+		for (std::uint8_t x = 0; x < 8; ++x)
+		{
+			for (std::uint8_t y = 0; y < 8; ++y)
+			{
+				const std::uint8_t indexPosition = y * 8 + x;
+				std::uint64_t mask = (1ULL << indexPosition);
+				if (y < 7)
+				{
+					mask |= (1ULL << (indexPosition + 8));
+				}
+				if (y > 0)
+				{
+					mask |= (1ULL << (indexPosition - 8));
+				}
+				table[indexPosition] = mask;
+			}
+		}
+		return table;
+	}
+}
+
 class Game
 {
 public:
@@ -74,10 +124,10 @@ private:
 	[[nodiscard]] bool CanPlaceHWall(Cell cellTested) const noexcept;
 	[[nodiscard]] bool CanPlaceVWall(Cell cellTested) const noexcept; 
 
-	//[[nodiscard]] inline bool CanPlaveHWall(std::uint8_t wallPosition) const noexcept
-	//{
-	//	return !((m_hWallsPosition & m_hOverlap[wallPosition]) | (m_vWallsPosition & (1ULL << wallPosition)));
-	//}
+	[[nodiscard]] inline bool CanPlaveHWall(std::uint8_t wallPosition) const noexcept
+	{
+		return !((m_hWallsPosition & m_hOverlap[wallPosition]) | (m_vWallsPosition & (1ULL << wallPosition)));
+	}
 
 	[[nodiscard]] bool HasPath(std::uint8_t playerIndex) const noexcept;
 
@@ -104,54 +154,10 @@ private:
 	std::array<std::uint8_t, 2> m_wallsLeft{ 10, 10 }; // peut être un uint8_t _pawn[2]
 
 
-	//static consteval std::array<std::uint64_t, 64> BuildHOverlap() noexcept
-	//{
-	//	std::array<std::uint64_t, 64> table{};
-	//	for (std::uint8_t x; x < 8; ++x)
-	//	{
-	//		for (std::uint8_t y; y < 8; ++y)
-	//		{
-	//			const std::uint8_t indexPosition = y * 8 + x;
-	//			std::uint64_t mask = (1ULL << indexPosition);
-	//			if (x > 0)
-	//			{
-	//				mask |= (1ULL << (indexPosition - 1));
-	//			}
-	//			if (x < 8)
-	//			{
-	//				mask |= (1ULL << (indexPosition + 1));
-	//			}
-	//			table[indexPosition] = mask;
-	//		}
-	//	}
-	//	return table;
-	//}
+	
 
-	//static consteval std::array<std::uint64_t, 64> BuildVOverlap() noexcept
-	//{
-	//	std::array<std::uint64_t, 64> table{};
-	//	for (std::uint8_t x; x < 8; ++x)
-	//	{
-	//		for (std::uint8_t y; y < 8; ++y)
-	//		{
-	//			const std::uint8_t indexPosition = y * 8 + x;
-	//			std::uint64_t mask = (1ULL << indexPosition);
-	//			if (y < 8)
-	//			{
-	//				mask |= (1ULL << (indexPosition + 1));
-	//			}
-	//			if (y > 0)
-	//			{
-	//				mask |= (1ULL << (indexPosition - 1));
-	//			}
-	//			table[indexPosition] = mask;
-	//		}
-	//	}
-	//	return table;
-	//}
-
-	//static constexpr std::array<std::uint64_t, 64> m_hOverlap = BuildHOverlap();
-	//static constexpr std::array<std::uint64_t, 64> m_vOverlap = BuildVOverlap();
+	static constexpr std::array<std::uint64_t, 64> m_hOverlap = GameHelpers::BuildHOverlap();
+	static constexpr std::array<std::uint64_t, 64> m_vOverlap = GameHelpers::BuildVOverlap();
 
 	std::uint8_t m_currentPlayerId = 0;
 };

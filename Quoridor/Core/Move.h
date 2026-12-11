@@ -28,7 +28,16 @@ public:
 	[[nodiscard]] bool operator!=(Move other) const noexcept;
 
 private:
-	std::uint16_t m_movePlayed = 0;
+	union
+	{
+		std::uint16_t m_movePlayed = 0;
+		struct
+		{
+			std::uint8_t m_x:4;
+			std::uint8_t m_y:4;
+			EMoveType m_moveType:2;
+		};
+	};
 };
 
 #endif
