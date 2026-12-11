@@ -4,25 +4,24 @@
 #include "Communication/ProtocolWriter.h"
 
 #include <cstdint>
-#include <chrono>
 
-void AIController::SetAIConfig(SearchConfig newConfig) noexcept
+void AIController::SetId(std::uint8_t newId)
 {
-	m_aiConfig = newConfig;
-}
-
-void AIController::SetId(std::uint8_t newId) noexcept
-{
+	m_aiId = newId;
 	if (newId == 0)
 	{
-		MoveAction(Analyze());
+		AIProcess();
 	}
-	m_aiId = newId;
+}
+
+void AIController::Reset() noexcept
+{
+	m_firstGame.ResetGame();
+	//m_aiMCTS.Reset();
 }
 
 void AIController::MoveAction(Move newMove) noexcept
 {
-	// Ajouter la réference à Game pour que Game soit au courant des changements 
 	switch (newMove.GetMoveType())
 	{
 	case EMoveType::MovePawn:
@@ -36,20 +35,32 @@ void AIController::MoveAction(Move newMove) noexcept
 		break;
 	default:
 		LOG_WARNING("Type de coup inconnu !");
-		return;
+		break;
+	}
+	if (!m_firstGame.MakeMove(newMove))
+	{
+		LOG_WARNING("Coup illégal tenté !");
 	}
 }
 
-const Move AIController::Analyze()
+void AIController::OnOpponentMove(Move oppMove) 
 {
-	Move result;
-	m_searchStartTime = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-	while (!HAVE_EXPIRED(m_searchStartTime + m_aiConfig.budget)) // Tant qu'on a du temps, on analyse avant de jouer 
+	MoveAction(oppMove);
+	if (!m_firstGame.IsGameOver())
 	{
-		LOG_INFO("L'IA est en train d'analyser !");
-		break;
+		AIProcess();
 	}
-	return result;
+}
+
+const Move AIController::Analyze()  
+{
+	RESET_TIME;
+
+	const std::uint32_t rawBudgetMs = static_cast<std::uint32_t>(m_aiConfig.budget * 1000);
+	const std::uint32_t safeBudgetMs = (rawBudgetMs > 100) ? rawBudgetMs - 100 : rawBudgetMs;
+	LOG_INFO("L'IA est en train d'analyser !");
+	m_aiMCTS.Initialize(m_firstGame);
+	return  m_aiMCTS.MCTSSearch(safeBudgetMs);
 }
 
 void AIController::AIMove(Move newMove) noexcept
@@ -57,9 +68,4 @@ void AIController::AIMove(Move newMove) noexcept
 	LOG_INFO("L'IA joue !");
 	SEND_MOVE(newMove);
 	MoveAction(newMove);
-}
-
-void AIController::AIProcess() noexcept
-{
-	AIMove(Analyze());
 }
