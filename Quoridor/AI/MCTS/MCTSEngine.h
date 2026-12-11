@@ -68,5 +68,8 @@ public:
 		return nodeParent->childrens_.size() == nodeParent->possibleMoves_.size();
 	}
 
+	MCTSEngine() = default;
+	void Initialize(Game game) {};
+	Move MCTSSearch(std::uint8_t searchTime) { return Move(); } // Macro HAVE_EXPIRED du Logger à utiliser pour la boucle de recherche while
 };
 

@@ -5,18 +5,23 @@
 
 #include "Application/SearchConfig.h"
 #include "Core/Move.h"
+#include "Core/Game.h"
+#include "AI/MCTS/MCTSEngine.h"
 
 #include <cstdint>
+
 
 class AIController
 {
 public:
 	AIController() = default;
 	void MoveAction(Move newMove) noexcept;
-	void AIProcess() noexcept;
+	void OnOpponentMove(Move oppMove);
 
-	void SetAIConfig(SearchConfig newConfig) noexcept;
-	void SetId(std::uint8_t newId) noexcept;
+	void SetAIConfig(SearchConfig newConfig) noexcept { m_aiConfig = newConfig; }
+	void SetId(std::uint8_t newId);
+
+	void Reset() noexcept;
 
 private:
 	SearchConfig m_aiConfig;
@@ -24,8 +29,12 @@ private:
 
 	uint32_t m_searchStartTime = 0;
 
+	Game m_firstGame; 
+	MCTSEngine m_aiMCTS;
+
 	[[nodiscard]] const Move Analyze();
 	void AIMove(Move newMove) noexcept;
+	void AIProcess() { AIMove(Analyze()); }
 
 };
 

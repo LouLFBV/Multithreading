@@ -18,44 +18,140 @@ enum class EDirection : std::uint8_t
 	Down,
 };
 
+struct DirOffset
+{
+	EDirection direction;
+	std::int8_t offset;
+};
+
+struct PathAnalysis
+{
+	bool hasPath = false;
+	std::uint64_t cutV = 0;
+	std::uint64_t cutH = 0;
+	std::uint8_t nextStep = 0;
+	std::uint8_t distance = 0;
+};
+
+
 class Game
 {
 public:
 	Game();
 
-	[[nodiscard]] const Cell GetPlayer1() const noexcept;
-	[[nodiscard]] const Cell GetPlayer2() const noexcept;
-	[[nodiscard]] const std::array<Cell,2> GetPlayers() const noexcept;
+	[[nodiscard]] const inline Cell GetPlayer1() const noexcept	{ return m_players[0];}
+	[[nodiscard]] const inline Cell GetPlayer2() const noexcept { return m_players[1]; }
+	[[nodiscard]] const inline std::array<Cell,2> GetPlayers() const noexcept { return m_players; }
 
-	[[nodiscard]] bool IsValid(Move candidateMove) const noexcept; // A
-	[[nodiscard]] bool IsValidPawn(std::uint8_t positionIndex) const noexcept; // B
-	[[nodiscard]] bool IsValidWall(std::uint8_t positionIndex) const noexcept; // C
+	[[nodiscard]] bool HasPlayerWon(std::uint8_t playerId) const noexcept;
+
+	[[nodiscard]] bool inline IsGameOver() const noexcept { return HasPlayerWon(0) || HasPlayerWon(1); }
+
+	[[nodiscard]] bool IsValid(Move candidateMove) noexcept;
+	[[nodiscard]] bool inline IsValidPawn(std::uint8_t positionIndex) const noexcept { return !HasPawn(positionIndex);	}
+	// Verifie si le mur peut être pausé et s'il ne bloque personne
+	[[nodiscard]] bool IsValidWall(Move moveWall) noexcept;
+
+	[[nodiscard]] std::uint8_t inline GetCurrentPlayerId() const noexcept { return m_currentPlayerId; }
+
+	[[nodiscard]] bool UseWall(Move wallMove, std::uint8_t playerId) noexcept;
+	[[nodiscard]] bool UseWall(Move wallMove) noexcept;
+	// Verifie si on peut placer le mur sans bloquer le chemin d'un des deux joueurs
+	[[nodiscard]] bool WallCanBePlacable(Move wallMove) noexcept;
+
+	[[nodiscard]] bool PlayerCanUseWall(std::uint8_t playerId) const noexcept;
+
+	void ResetGame() noexcept;
+
+	bool MakeMove(Move newMove) noexcept;
+
+	[[nodiscard]] std::vector<Move> GetLegalsMoves(); 
+	void GetLegalsMoves(std::vector<Move>& moves); 
 
 private:
-	[[nodiscard]] std::vector<Move> GetLegalsMoves() const noexcept; // 1 avec l'iD du player qui joue
 
-	[[nodiscard]] void GetLegalsWallsMoves(std::vector<Move>& moves) const noexcept; // 2
-	[[nodiscard]] bool CanPlaceHWall(Cell cellTested) const noexcept; // 3
-	[[nodiscard]] bool CanPlaceVWall(Cell cellTested) const noexcept; // 4
+	void GetLegalsWallsMoves(std::vector<Move>& moves);
+	[[nodiscard]] bool CanPlaceHWall(Cell cellTested) const noexcept;
+	[[nodiscard]] bool CanPlaceVWall(Cell cellTested) const noexcept; 
 
-	[[nodiscard]] bool HasPath(std::uint8_t playerIndex);
+	//[[nodiscard]] inline bool CanPlaveHWall(std::uint8_t wallPosition) const noexcept
+	//{
+	//	return !((m_hWallsPosition & m_hOverlap[wallPosition]) | (m_vWallsPosition & (1ULL << wallPosition)));
+	//}
 
-	[[nodiscard]] void GetLegalsPawnMoves(std::vector<Move>& moves) const noexcept; // 5
+	[[nodiscard]] bool HasPath(std::uint8_t playerIndex) const noexcept;
 
-	[[nodiscard]] bool HasHWall() const noexcept; //6, 10
-	[[nodiscard]] bool HasVWall() const noexcept; //7, 11
-	[[nodiscard]] bool HasPawn() const noexcept; //8
+	void GetLegalsPawnMoves(std::vector<Move>& moves) const;
 
-	[[nodiscard]] bool IsBlocked(std::uint8_t position, EDirection direction) const noexcept; //9 
+	[[nodiscard]] bool HasHWall(std::uint8_t bitIndex) const noexcept;
+	[[nodiscard]] bool HasVWall(std::uint8_t bitIndex) const noexcept;
+	[[nodiscard]] bool HasPawn(std::uint8_t positionIndex) const noexcept;
 
+	[[nodiscard]] bool IsBlocked(std::uint8_t position, EDirection direction) const noexcept;
+
+	static constexpr std::array<DirOffset, 4> m_directions = { {
+		{EDirection::Down, 9},
+		{EDirection::Left, -1},
+		{EDirection::Right, 1},
+		{EDirection::Top, -9}
+	} };
 
 	std::uint64_t m_hWallsPosition = 0;
 	std::uint64_t m_vWallsPosition = 0;
 
-	Cell m_player1 = { 4, 0 };
-	Cell m_player2 = { 4, 8 };
-	std::array<Cell, 2> m_players { m_player1, m_player2 };
-	
+	std::array<Cell, 2> m_players { (4, 0), (4, 8) }; // peut être un uint8_t _pawn[2]
+
+	std::array<std::uint8_t, 2> m_wallsLeft{ 10, 10 }; // peut être un uint8_t _pawn[2]
+
+
+	//static consteval std::array<std::uint64_t, 64> BuildHOverlap() noexcept
+	//{
+	//	std::array<std::uint64_t, 64> table{};
+	//	for (std::uint8_t x; x < 8; ++x)
+	//	{
+	//		for (std::uint8_t y; y < 8; ++y)
+	//		{
+	//			const std::uint8_t indexPosition = y * 8 + x;
+	//			std::uint64_t mask = (1ULL << indexPosition);
+	//			if (x > 0)
+	//			{
+	//				mask |= (1ULL << (indexPosition - 1));
+	//			}
+	//			if (x < 8)
+	//			{
+	//				mask |= (1ULL << (indexPosition + 1));
+	//			}
+	//			table[indexPosition] = mask;
+	//		}
+	//	}
+	//	return table;
+	//}
+
+	//static consteval std::array<std::uint64_t, 64> BuildVOverlap() noexcept
+	//{
+	//	std::array<std::uint64_t, 64> table{};
+	//	for (std::uint8_t x; x < 8; ++x)
+	//	{
+	//		for (std::uint8_t y; y < 8; ++y)
+	//		{
+	//			const std::uint8_t indexPosition = y * 8 + x;
+	//			std::uint64_t mask = (1ULL << indexPosition);
+	//			if (y < 8)
+	//			{
+	//				mask |= (1ULL << (indexPosition + 1));
+	//			}
+	//			if (y > 0)
+	//			{
+	//				mask |= (1ULL << (indexPosition - 1));
+	//			}
+	//			table[indexPosition] = mask;
+	//		}
+	//	}
+	//	return table;
+	//}
+
+	//static constexpr std::array<std::uint64_t, 64> m_hOverlap = BuildHOverlap();
+	//static constexpr std::array<std::uint64_t, 64> m_vOverlap = BuildVOverlap();
 
 	std::uint8_t m_currentPlayerId = 0;
 };

@@ -5,16 +5,11 @@
 #include <sstream>
 #include <iostream>
 #include <cstdint>
+#include <utility>
+#include <memory>
 
-ProtocolParser::ProtocolParser(AIController* ai)
+ProtocolParser::ProtocolParser(std::unique_ptr<AIController> ai) : m_aiController(std::move(ai))
 {
-	m_aiController = ai;
-}
-
-ProtocolParser::~ProtocolParser()
-{
-	delete m_aiController;
-	m_aiController = nullptr;
 }
 
 void ProtocolParser::ReadCommand() const
@@ -33,7 +28,7 @@ void ProtocolParser::ReadCommand() const
 			uint32_t budget = 1;
 			if (stream >> nbCores >> budget)
 			{
-				InterpreteCommand(m_aiController, ECommand::Init, static_cast<std::uint8_t>(nbCores), budget);
+				InterpreteCommand(m_aiController.get(), ECommand::Init, static_cast<std::uint8_t>(nbCores), budget);
 			}
 			//Délai de 1 seconde donné par l'arbitre
 		}
@@ -42,7 +37,7 @@ void ProtocolParser::ReadCommand() const
 			int id = 0;
 			if (stream >> id)
 			{
-				InterpreteCommand(m_aiController, ECommand::Start, static_cast<std::uint8_t>(id));
+				InterpreteCommand(m_aiController.get(), ECommand::Start, static_cast<std::uint8_t>(id));
 			}
 		}
 		else if (command == "move")
@@ -53,7 +48,7 @@ void ProtocolParser::ReadCommand() const
 
 			if (stream >> tEnemy >> xEnemy >> yEnemy)
 			{
-				InterpreteCommand(m_aiController, ECommand::Move, static_cast<std::uint8_t>(xEnemy), static_cast<std::uint32_t>(yEnemy), tEnemy);
+				InterpreteCommand(m_aiController.get(), ECommand::Move, static_cast<std::uint8_t>(xEnemy), static_cast<std::uint32_t>(yEnemy), tEnemy);
 			}
 		}
 	}
@@ -70,7 +65,8 @@ void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, std::
 		ai->SetId(element1);
 		break;
 	case ECommand::Move:
-		EMoveType nextMove;
+	{
+		EMoveType nextMove = EMoveType::MovePawn;
 		switch (typeOfShot)
 		{
 		case 'P':
@@ -87,11 +83,9 @@ void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, std::
 			return;
 		}
 		// On modifie notre plateau en mémoire
-		ai->MoveAction({ nextMove, element1, static_cast<std::uint8_t>(element2) });
-
-		//Pour que notre IA puisse ensuite analyser 
-		ai->AIProcess();
+		ai->OnOpponentMove({ nextMove, element1, static_cast<std::uint8_t>(element2) });
 		break;
+	}
 	default:
 		LOG_WARNING("Commande fournit incorrecte.");
 		break;
