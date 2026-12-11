@@ -55,17 +55,14 @@ bool Game::WallCanBePlacable(Move wallMove) noexcept
 }
 bool Game::UseWall(Move wallMove, std::uint8_t playerId) noexcept
 {
-	if (PlayerCanUseWall(playerId))
+	if (UseWall(wallMove))
 	{
-		if (UseWall(wallMove))
-		{
-			--m_wallsLeft[playerId];
-			return true;
-		}
-		else
-		{
-			LOG_WARNING("Pas possile de placer un mur ici !");
-		}
+		--m_wallsLeft[playerId];
+		return true;
+	}
+	else
+	{
+		LOG_WARNING("Pas possile de placer un mur ici !");
 	}
 	return false;
 }
@@ -216,11 +213,11 @@ bool Game::HasPlayerWon(std::uint8_t playerId) const noexcept
 {
 	if (playerId == 0)
 	{
-		return m_players[0].GetY() == 8; 
+		return m_players[0].GetY() == 0; 
 	}
 	else
 	{
-		return m_players[1].GetY() == 0; 
+		return m_players[1].GetY() == 8; 
 	}
 }
 
