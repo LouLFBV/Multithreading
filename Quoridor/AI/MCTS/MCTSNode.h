@@ -25,8 +25,6 @@ struct Node //min : 53 octets max : 319 octets
 	Game game_;
 	std::uint16_t currentId_;
 
-	Node() = default;
-
 	//root Node
 	Node(const Game game,std::uint16_t currentId, std::vector<Move>&& possibleMoves )
 		: game_(game)

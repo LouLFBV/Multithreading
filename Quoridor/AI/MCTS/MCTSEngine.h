@@ -85,9 +85,7 @@ private:
 	
 	std::pair<float, std::uint16_t> EvaluateAllUCT(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens);
 
-	MCTSEngine() = default;
-	void Initialize(Game game) {};
-	Move MCTSSearch(std::uint8_t searchTime) { return Move(); } // Macro HAVE_EXPIRED du Logger à utiliser pour la boucle de recherche while
+	
 };
 
 #endif // !MCTSENGINE_H
