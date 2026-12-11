@@ -29,17 +29,21 @@ std::uint8_t Move::GetPosition() const noexcept
 
 EMoveType Move::GetMoveType() const noexcept
 {
-	return static_cast<EMoveType>((m_movePlayed >> 8) & 0x03);
+	return static_cast<EMoveType>((m_movePlayed >> 8) & 0x03); // et en hexadecimal 3 = 00000011 en binaire
 }
 
 std::uint8_t Move::GetX() const noexcept
 {
-	return static_cast<std::uint8_t>(m_movePlayed & 0x0f);
+	return static_cast<std::uint8_t>(m_movePlayed & 0x0f); // et Ox  = en hexadecimal et 0f = 15 et 15 = 00001111 en binaire
 }
+
+// 00001111(2) = 15(10) = F(16)
+// décalage à droite = pour décaler/enlever des bits et lire plus loin, décalage à gauche pour lire un bit à la position x 
+// & pour filtre, | pour ajouter, ~ pour inverser, 
 
 std::uint8_t Move::GetY() const noexcept
 {
-	return static_cast<std::uint8_t>((m_movePlayed >> 4) & 0x0f);
+	return static_cast<std::uint8_t>((m_movePlayed >> 4) & 0x0f); // et en hexadecimal
 }
 
 bool Move::operator==(Move other) const noexcept
