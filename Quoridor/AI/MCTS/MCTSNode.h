@@ -16,35 +16,39 @@ struct Node //min : 53 octets max : 319 octets
 	//float uct_{};	// 4 octets
 
 	std::optional<std::uint16_t> parentIndex_ = std::nullopt; // 8 octets
-	std::uint16_t firstChildIndex_; //2 octets
-	std::uint8_t numChildrens_; // 1 octet
+	std::uint16_t firstChildIndex_{}; //2 octets
+	std::uint8_t numChildrens_{}; // 1 octet
 
 	std::vector<Move> possibleMoves_; // min 32 octet max : 298 octets
 	Move currentMove_{}; // 2 octets
 	std::uint8_t player_{};
 	Game game_;
+	std::uint16_t currentId_;
 
 	//root Node
-	Node(const Game& game, std::vector<Move>&& possibleMoves )
-		: game_(game), possibleMoves_(std::move(possibleMoves))
+	Node(const Game game,std::uint16_t currentId, std::vector<Move>&& possibleMoves )
+		: game_(game)
+		, currentId_(currentId)
+		, possibleMoves_(std::move(possibleMoves))
 	{
 	};
 
 	//Children Node
-	Node(Game game, std::uint16_t parent /*std::uint8_t player, Move currentMove, std::vector<Move>&& possibleMoves*/)
+	Node(Game game, std::uint16_t parent, std::uint16_t currentId)
 		: game_(game)
+		, currentId_(currentId)
 		, parentIndex_(parent)
-		/*, parentIndex_(parent)
-		, player_(player)
-		, currentMove_(currentMove)
-		, possibleMoves_(std::move(possibleMoves))*/
-
 	{
 	};
 
 	inline void ClearPossibleMoves() noexcept
 	{
 		std::vector<Move>().swap(possibleMoves_);
+	}
+
+	bool operator==(const Node& other) const noexcept
+	{
+		return currentId_ == other.currentId_;
 	}
 
 };
