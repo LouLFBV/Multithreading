@@ -32,7 +32,6 @@ private:
 	std::vector <Node> tree_;
 	std::stack<std::uint16_t> history_;// 40 octets
 	std::uint16_t currentIndex_;// 2 octets
-	std::uint32_t budgetMs_;
 
 	// ptr = 8 octets
 	Game game_;
@@ -41,21 +40,19 @@ private:
 public:
 	MCTSEngine() = default;
 
-	void Initialize(const Game& game, std::uint32_t budgetMS)
+	void Initialize(const Game& game)
 	{
 		game_ = game;
-		budgetMs_ = budgetMS;
 		tree_.reserve(NB_SIMULATIONS);
 		history_.push(
 			GetId(
-				tree_.emplace_back(game_.GetLegalsMoves())
+				tree_.emplace_back(game_,0,game_.GetLegalsMoves())
 			)
 		);
 	}
 
-	Move MCTSSearch(std::uint8_t searchTime, std::uint8_t movesPlayed)
+	Move MCTSSearch(std::uint8_t searchTime)
 	{
-		movesPlayed_ = movesPlayed;
 		return loop(searchTime);
 	}
 
@@ -89,21 +86,16 @@ public:
 		std::uint64_t ProcessEvaluateUCT;
 
 		Move selectedMove;
-		while (HAVE_EXPIRED(budgetMs_) || tree_.size() < tree_.capacity())
+		std::uint8_t depth = 0;
+		while (HAVE_EXPIRED(searchTime) || tree_.size() < tree_.capacity())
 		{
 			currentIndex_ = history_.top();
-
-			auto it = std::find(tree_.begin(), tree_.end(), GetNode(currentIndex_));
-			if (it == tree_.end())
-			{
-				LOG_ERROR("Node not found");
-				throw;
-			}
-
-			if (!nodeHasAllChildrens((*it)))
+			Node& currentnode = tree_[currentIndex_];
+			
+			if (!nodeHasAllChildrens(currentIndex_))
 			{
 				ProcessCreateALLChildrens = GET_ELAPSED_MILLISECONDS;
-				CreateAllChildrens((*it));
+				CreateAllChildrens(currentIndex_);
 				currentTime = GET_ELAPSED_MILLISECONDS;
 
 				ProcessCreateALLChildrens = currentTime - ProcessCreateALLChildrens;
@@ -111,17 +103,17 @@ public:
 				
 
 				ProcessALLPlayouts = GET_ELAPSED_MILLISECONDS;
-				ExecuteAllPlayouts(it->firstChildIndex_, it->numChildrens_);
+				ExecuteAllPlayouts(currentnode.firstChildIndex_, currentnode.numChildrens_, depth);
 				currentTime = GET_ELAPSED_MILLISECONDS;
 				ProcessALLPlayouts = currentTime - ProcessALLPlayouts;
 				LOG_INFO("ProcessALLPlayouts Time : " + std::to_string(ProcessALLPlayouts));
 				
 
 				//frees the memory allocated for possibleMoves (its capacity and size are now 0; the vector is now only 32 bytes)
-				it->ClearPossibleMoves();
+				currentnode.ClearPossibleMoves();
 
 				ProcessAllBackPropagation = GET_ELAPSED_MILLISECONDS;
-				ExecuteAllBackPropagation(it->firstChildIndex_, it->numChildrens_);
+				ExecuteAllBackPropagation(currentnode.firstChildIndex_, currentnode.numChildrens_);
 				currentTime = GET_ELAPSED_MILLISECONDS;
 				ProcessAllBackPropagation = currentTime - ProcessAllBackPropagation;
 				LOG_INFO("ProcessAllBackPropagation Time : " + std::to_string(ProcessAllBackPropagation));
@@ -129,7 +121,7 @@ public:
 			}
 
 			ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDS;
-			auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(it->firstChildIndex_, it->numChildrens_);
+			auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(currentnode.firstChildIndex_, currentnode.numChildrens_);
 			currentTime = GET_ELAPSED_MILLISECONDS;
 			ProcessEvaluateUCT = currentTime - ProcessEvaluateUCT;
 			LOG_INFO("ProcessEvaluateUCT Time : " + std::to_string(ProcessEvaluateUCT));
@@ -138,6 +130,7 @@ public:
 			history_.push(bestChildrenIndex);
 
 			selectedMove = BestNextMove(bestChildrenIndex);
+			depth++;
 		}
 
 		currentTime = GET_ELAPSED_MILLISECONDS;
@@ -152,9 +145,9 @@ public:
 		return tree_[bestChildrenIndex].currentMove_;
 	}
 
-	bool nodeHasAllChildrens(const Node& nodeParent) const noexcept
+	bool nodeHasAllChildrens(std::uint16_t nodeIndex) const noexcept
 	{
-		return nodeParent.numChildrens_ == nodeParent.possibleMoves_.size();
+		return tree_[nodeIndex].numChildrens_ == tree_[nodeIndex].possibleMoves_.size();
 	}
 
 	[[nodiscard]] std::uint16_t GetId(const Node& currentNode) 
@@ -169,10 +162,10 @@ public:
 		return std::distance(tree_.begin(), it);
 	}
 
-	[[nodiscard]] Node GetNode(std::uint16_t id) noexcept
+	/*[[nodiscard]] Node GetNode(std::uint16_t id) const noexcept
 	{
 		return tree_[id];
-	}
+	}*/
 
 	/*[[nodiscard]] Node GetNode(std::uint16_t id)  noexcept
 	{
@@ -180,12 +173,12 @@ public:
 	}*/
 
 	//avant d'appeler cette fonction le dernier node qui devra être sur l'historique ça devra être le node qui appelle cette fonction
-	void CreateAllChildrens(Node& nodeParent) noexcept // =  le currentNode
+	void CreateAllChildrens(std::uint16_t parentIndex) noexcept // =  le currentNode
 	{
 		// first child Index because the id begin at 0 so endIndex = size
+		Node& nodeParent = tree_[parentIndex];
 		nodeParent.firstChildIndex_ = tree_.size();
 		std::uint8_t numFuturChildren = nodeParent.possibleMoves_.size();
-		std::uint16_t indexParent = GetId(nodeParent);
 		
 		std::random_device rd;
 		std::mt19937 gen(rd());
@@ -193,7 +186,7 @@ public:
 		std::vector<std::uint8_t> numFuturChildrens;
 		numFuturChildrens.reserve(numFuturChildren);
 
-		while (!nodeHasAllChildrens(nodeParent))
+		while (!nodeHasAllChildrens(parentIndex))
 		{
 			std::uint8_t randomMove = dist(gen);
 			auto it = std::find(numFuturChildrens.begin(), numFuturChildrens.end(), randomMove);
@@ -207,26 +200,21 @@ public:
 			numFuturChildrens.push_back(randomMove);
 
 			Move currentMoveChild = nodeParent.possibleMoves_[randomMove];
-			
-			Node nodeChild(game_, indexParent);
+			std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
+			Node& nodeChild = tree_.emplace_back(game_, parentIndex, idChild);
 			nodeChild.game_.MakeMove(currentMoveChild);
 			nodeChild.player_ = nodeChild.game_.GetCurrentPlayerId();
 			nodeChild.currentMove_ = currentMoveChild;
 			nodeChild.possibleMoves_ = std::move(nodeChild.game_.GetLegalsMoves());
 
 			nodeParent.numChildrens_ += 1;
-			tree_.push_back(nodeChild);
+			
 		}
 	}
 
-	std::int16_t ExecutePlayout(std::uint32_t nodeIndex)
+	std::int16_t ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t depth)
 	{
-		auto it = std::find(tree_.begin(), tree_.end(), GetNode(nodeIndex));
-		if (it == tree_.end())
-		{
-			LOG_ERROR("CurrentChildrenNode not found");
-			throw;
-		}
+		Node& node = tree_[nodeIndex];
 
 		std::random_device rd;
 		std::mt19937 gen(rd());
@@ -235,22 +223,21 @@ public:
 			{
 				std::uniform_int_distribution<> dist(0, possibleMoves.size() - 1);
 				std::uint8_t randomMove = dist(gen);
-				auto it = std::find(possibleMoves.begin(), possibleMoves.end(), randomMove);
+				/*auto it = std::find(possibleMoves.begin(), possibleMoves.end(), randomMove);
 				if (it == possibleMoves.end())
 				{
 					LOG_ERROR("randomMove not found");
 					throw;
-				}
+				}*/
 
-				return (*it);
+				return possibleMoves[randomMove];
 			};
 
 		
-		std::uint8_t countMove = movesPlayed_;
-		Game game = it->game_;
-		std::vector<Move>possibleMove = it->possibleMoves_;
+		Game game = node.game_;
+		std::vector<Move>possibleMove = node.possibleMoves_;
 
-		while (it->game_.IsGameOver() || countMove != MAX_MOVE)
+		while (node.game_.IsGameOver() || depth != MAX_MOVE)
 		{
 			//P1
 			game.MakeMove(moveToMake(possibleMove));
@@ -259,15 +246,15 @@ public:
 			game.MakeMove(moveToMake(possibleMove));
 			game.GetLegalsMoves(possibleMove);
 
-			countMove += 1;
+			depth++;
 		}
 		
 		std::int16_t result;
-		if (countMove == MAX_MOVE)
+		if (depth == MAX_MOVE)
 		{
 			result = 0;
 		}
-		else if(it->game_.HasPlayerWon(it->player_))
+		else if(node.game_.HasPlayerWon(node.player_))
 		{
 			result = 1;
 		}
@@ -279,56 +266,55 @@ public:
 		return result;
 	}
 
-	void ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens)
+	void ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens, std::uint8_t depth)
 	{
+		Node& child = tree_[firstChildrenIndex];
 		for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
 		{
+			child = tree_[firstChildrenIndex + childrenIndex];
 			std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
-			auto it = std::find(tree_.begin(), tree_.end(), GetNode(firstChildrenIndex + childrenIndex));
-			if (it == tree_.end())
-			{
-				LOG_ERROR("CurrentChildrenNode not found");
-				throw;
-			}
+			
 
-			it->n_ = 1;
-			it->w_ = ExecutePlayout(currentChildrenIndex);
-
+			child.n_ = 1;
+			child.w_ = ExecutePlayout(currentChildrenIndex, depth);
 		}
 	}
 
 	
-	void ExecuteBackPropagation(std::uint32_t nodeIndex)
+	void ExecuteBackPropagation(std::uint16_t nodeIndex)
 	{
-		auto itChild = std::find(tree_.begin(), tree_.end(), GetNode(nodeIndex));
+		/*auto itChild = std::find(tree_.begin(), tree_.end(), GetNode(nodeIndex));
 		if (itChild == tree_.end())
 		{
 			LOG_ERROR("CurrentChildrenNode not found");
 			throw;
-		}
+		}*/
+
+		Node& child = tree_[nodeIndex];
 		std::uint16_t n;
 		std::int16_t w;
-		n = itChild->n_;
-		w = itChild->w_;
+		n = child.n_;
+		w = child.w_;
 
 		std::stack<std::uint16_t> copyHistory = history_;
 		std::uint16_t currentIndex;
 
-		while (GetNode(currentIndex).parentIndex_.has_value())
+		while (child.parentIndex_.has_value())
 		{
 			copyHistory.pop();
 			currentIndex = copyHistory.top();
-			auto itParent = std::find(tree_.begin(), tree_.end(), GetNode(currentIndex));
+			Node& parent = tree_[currentIndex];
+			/*auto itParent = std::find(tree_.begin(), tree_.end(), GetNode(currentIndex));
 			if (itParent == tree_.end())
 			{
 				LOG_ERROR("CurrentParentNode not found");
 				throw;
-			}
+			}*/
 
-			itParent->n_ += n;
-			itParent->w_ += w;
-			n = itParent->n_;
-			w = itParent->w_;
+			parent.n_ += n;
+			parent.w_ += w;
+			n = parent.n_;
+			w = parent.w_;
 		}
 	}
 
@@ -346,25 +332,29 @@ public:
 	{
 		float bestUCT = 0.0f;
 		std::uint16_t bestIndex;
-		auto itParent = std::find(tree_.begin(), tree_.end(), GetNode(GetNode(firstChildrenIndex).parentIndex_.value()));
+		/*auto itParent = std::find(tree_.begin(), tree_.end(), GetNode(GetNode(firstChildrenIndex).parentIndex_.value()));
 		if (itParent == tree_.end())
 		{
 			LOG_ERROR("CurrentParentNode not found");
 			throw;
-		}
+		}*/
+		std::uint16_t parentId = tree_[firstChildrenIndex].parentIndex_.value();
 
-		float lnNparent = std::logf(itParent->n_);
+		float lnNparent = std::logf(tree_[parentId].n_);
+		Node& child = tree_[firstChildrenIndex];
 		for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
 		{
 			std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
+			/*std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
 			auto it = std::find(tree_.begin(), tree_.end(), GetNode(currentChildrenIndex));
 			if (it == tree_.end())
 			{
 				LOG_ERROR("CurrentChildrenNode not found");
 				throw;
-			}
+			}*/
+			child = tree_[currentChildrenIndex];
 
-			float uct = uctDefault(lnNparent, it->n_, it->w_);
+			float uct = uctDefault(lnNparent, child.n_, child.w_);
 			
 			if (uct > bestUCT)
 			{
