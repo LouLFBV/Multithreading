@@ -12,6 +12,7 @@
 
 void MCTSEngine::Initialize(const Game& game)
 {
+	LOG_INFO("enter in MCTS INITIALIZE");
 	game_ = game;
 	tree_.reserve(NB_SIMULATIONS);
 	history_.push(
@@ -23,6 +24,7 @@ void MCTSEngine::Initialize(const Game& game)
 
 Move MCTSEngine::MCTSSearch(std::uint8_t searchTime)
 {
+	LOG_INFO("enter in MCTS SEARCH");
 	return loop(searchTime);
 }
 
@@ -109,28 +111,23 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex) noexcept
 	// first child Index because the id begin at 0 so endIndex = size
 	Node& nodeParent = tree_[parentIndex];
 	nodeParent.firstChildIndex_ = tree_.size();
-	std::uint8_t numFuturChildren = nodeParent.possibleMoves_.size();
+
+	std::vector<Move> possibleMoves = nodeParent.possibleMoves_;
 
 	std::random_device rd;
 	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> dist(0, numFuturChildren - 1);
-	std::vector<std::uint8_t> numFuturChildrens;
-	numFuturChildrens.reserve(numFuturChildren);
+	
 
+	std::uint64_t started;
+	std::uint64_t currentTime;
+	std::uint64_t Timer;
 	while (!nodeHasAllChildrens(parentIndex))
 	{
+		started = GET_ELAPSED_MILLISECONDS;
+		std::uniform_int_distribution<> dist(0, possibleMoves.size() - 1);
 		std::uint8_t randomMove = dist(gen);
-		auto it = std::find(numFuturChildrens.begin(), numFuturChildrens.end(), randomMove);
 
-		while (it != numFuturChildrens.end())
-		{
-			std::uint8_t randomMove = dist(gen);
-			it = std::find(numFuturChildrens.begin(), numFuturChildrens.end(), randomMove);
-		}
-
-		numFuturChildrens.push_back(randomMove);
-
-		Move currentMoveChild = nodeParent.possibleMoves_[randomMove];
+		Move currentMoveChild = possibleMoves[randomMove];
 		std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
 		Node& nodeChild = tree_.emplace_back(game_, parentIndex, idChild);
 		nodeChild.game_.MakeMove(currentMoveChild);
@@ -140,6 +137,11 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex) noexcept
 
 		nodeParent.numChildrens_ += 1;
 
+		possibleMoves.erase(std::next(possibleMoves.begin(), randomMove));
+
+		currentTime = GET_ELAPSED_MILLISECONDS;
+		Timer = currentTime - started;
+		LOG_INFO("Time for create 1 Node Child : " + std::to_string(Timer));
 	}
 }
 
