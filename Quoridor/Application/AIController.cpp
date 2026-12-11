@@ -46,8 +46,11 @@ void AIController::MoveAction(Move newMove) noexcept
 void AIController::OnOpponentMove(Move oppMove) 
 {
 	MoveAction(oppMove);
+	LOG_INFO("Enter in Opponent Move, next line is if !m_firstGame.IsGameOver()");
+	AIProcess();
 	if (!m_firstGame.IsGameOver())
 	{
+		LOG_INFO("if !m_firstGame.IsGameOver()");
 		AIProcess();
 	}
 }
@@ -57,7 +60,7 @@ const Move AIController::Analyze()
 	RESET_TIME;
 
 	const std::uint32_t rawBudgetMs = static_cast<std::uint32_t>(m_aiConfig.budget * 1000);
-	const std::uint32_t safeBudgetMs = (rawBudgetMs > 100) ? rawBudgetMs - 100 : rawBudgetMs;
+	const std::uint32_t safeBudgetMs = (rawBudgetMs > 300) ? rawBudgetMs - 300 : rawBudgetMs;
 	LOG_INFO("L'IA est en train d'analyser !");
 	m_aiMCTS.Initialize(m_firstGame);
 	return  m_aiMCTS.MCTSSearch(safeBudgetMs);
