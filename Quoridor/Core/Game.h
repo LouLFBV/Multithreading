@@ -129,6 +129,11 @@ private:
 		return !((m_hWallsPosition & m_hOverlap[wallPosition]) | (m_vWallsPosition & (1ULL << wallPosition)));
 	}
 
+	[[nodiscard]] inline bool CanPlaceVWall(std::uint8_t wallPosition) const noexcept
+	{
+		return !((m_vWallsPosition & m_vOverlap[wallPosition]) | (m_hWallsPosition & (1ULL << wallPosition)));
+	}
+
 	[[nodiscard]] bool HasPath(std::uint8_t playerIndex) const noexcept;
 
 	void GetLegalsPawnMoves(std::vector<Move>& moves) const;
