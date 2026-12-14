@@ -9,6 +9,7 @@
 #include <atomic>
 #include <cmath>
 #include <random>
+#include <chrono>
 
 #include "AI/MCTS/MCTSNode.h"
 #include "Core/Game.h"
@@ -36,13 +37,13 @@ public:
 private:
 	static std::mt19937& GetRng();
 
-	void WorkerLoop(unsigned int threadId, std::uint32_t searchTime, std::stop_token stoken);
+	void WorkerLoop(unsigned int threadId, std::chrono::steady_clock::time_point deadline, std::stop_token stoken);
 
 	Node* Selection(Node* root, Game& localGame);
 
 	Node* Expansion(Node* leaf, Game& localGame, ThreadArena& arena);
 
-	std::uint8_t ExecutePlayout(Game& localGame);
+	std::uint8_t ExecutePlayout(Game& localGame, std::chrono::steady_clock::time_point deadline);
 
 	void ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId);
 

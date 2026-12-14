@@ -115,6 +115,7 @@ public:
 	[[nodiscard]] std::vector<Move> GetLegalsMoves(); 
 	void GetLegalsMoves(std::vector<Move>& moves);
 	void GetCandidateMoves(std::vector<Move>& moves);
+	void GetLegalsPawnMoves(std::vector<Move>& moves) const;
 
 	PathAnalysis AnalyzePlayerPath(std::uint8_t playerIndex) const noexcept;
 
@@ -137,7 +138,6 @@ private:
 
 	[[nodiscard]] bool HasPath(std::uint8_t playerIndex) const noexcept;
 
-	void GetLegalsPawnMoves(std::vector<Move>& moves) const;
 
 	[[nodiscard]] bool HasHWall(std::uint8_t bitIndex) const noexcept;
 	[[nodiscard]] bool HasVWall(std::uint8_t bitIndex) const noexcept;
