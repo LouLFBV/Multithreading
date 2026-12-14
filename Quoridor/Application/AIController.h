@@ -21,8 +21,6 @@ public:
 	void SetAIConfig(SearchConfig newConfig) noexcept { m_aiConfig = newConfig; }
 	void SetId(std::uint8_t newId);
 
-	void Reset() noexcept;
-
 private:
 	SearchConfig m_aiConfig;
 	uint8_t m_aiId;

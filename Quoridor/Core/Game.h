@@ -29,10 +29,9 @@ struct PathAnalysis
 	bool hasPath = false;
 	std::uint64_t cutV = 0;
 	std::uint64_t cutH = 0;
-	std::uint8_t nextStep = 0;
+	std::uint8_t nextStep = 255;
 	std::uint8_t distance = 0;
 };
-
 
 
 namespace GameHelpers
@@ -87,51 +86,53 @@ namespace GameHelpers
 class Game
 {
 public:
-	Game();
+	Game() = default;
 
 	[[nodiscard]] const inline Cell GetPlayer1() const noexcept	{ return m_players[0];}
 	[[nodiscard]] const inline Cell GetPlayer2() const noexcept { return m_players[1]; }
 	[[nodiscard]] const inline std::array<Cell,2> GetPlayers() const noexcept { return m_players; }
 
-	[[nodiscard]] bool HasPlayerWon(std::uint8_t playerId) const noexcept;
+	[[nodiscard]] bool HasPlayerWon(std::uint8_t playerId) const noexcept { return playerId == 0 ? m_players[0].GetY() == 8 : m_players[1].GetY() == 0; };
 
 	[[nodiscard]] bool inline IsGameOver() const noexcept { return HasPlayerWon(0) || HasPlayerWon(1); }
 
-	[[nodiscard]] bool IsValid(Move candidateMove) noexcept;
+	[[nodiscard]] bool IsValid(Move candidateMove) const noexcept;
 	[[nodiscard]] bool inline IsValidPawn(std::uint8_t positionIndex) const noexcept { return !HasPawn(positionIndex);	}
 	// Verifie si le mur peut être pausé et s'il ne bloque personne
-	[[nodiscard]] bool IsValidWall(Move moveWall) noexcept;
+	[[nodiscard]] bool IsValidWall(Move moveWall) const noexcept;
 
 	[[nodiscard]] std::uint8_t inline GetCurrentPlayerId() const noexcept { return m_currentPlayerId; }
 
 	[[nodiscard]] bool UseWall(Move wallMove, std::uint8_t playerId) noexcept;
 	[[nodiscard]] bool UseWall(Move wallMove) noexcept;
 	// Verifie si on peut placer le mur sans bloquer le chemin d'un des deux joueurs
-	[[nodiscard]] bool WallCanBePlacable(Move wallMove) noexcept;
+	[[nodiscard]] bool WallCanBePlacable(Move wallMove) const noexcept;
 
 	[[nodiscard]] bool PlayerCanUseWall(std::uint8_t playerId) const noexcept;
-
-	void ResetGame() noexcept;
 
 	bool MakeMove(Move newMove) noexcept;
 
 	[[nodiscard]] std::vector<Move> GetLegalsMoves(); 
-	void GetLegalsMoves(std::vector<Move>& moves); 
+	void GetLegalsMoves(std::vector<Move>& moves);
+	void GetCandidateMoves(std::vector<Move>& moves);
+
+	PathAnalysis AnalyzePlayerPath(std::uint8_t playerIndex) const noexcept;
+
+	std::uint64_t m_hWallsPosition = 0;
+	std::uint64_t m_vWallsPosition = 0;
 
 private:
 
 	void GetLegalsWallsMoves(std::vector<Move>& moves);
-	[[nodiscard]] bool CanPlaceHWall(Cell cellTested) const noexcept;
-	[[nodiscard]] bool CanPlaceVWall(Cell cellTested) const noexcept; 
 
-	[[nodiscard]] inline bool CanPlaveHWall(std::uint8_t wallPosition) const noexcept
+	[[nodiscard]] inline bool CanPlaceHWall(std::uint8_t wallPosition) const noexcept
 	{
-		return !((m_hWallsPosition & m_hOverlap[wallPosition]) | (m_vWallsPosition & (1ULL << wallPosition)));
+		return !((m_hWallsPosition & m_hOverlap[wallPosition]) || HasVWall(wallPosition));
 	}
 
 	[[nodiscard]] inline bool CanPlaceVWall(std::uint8_t wallPosition) const noexcept
 	{
-		return !((m_vWallsPosition & m_vOverlap[wallPosition]) | (m_hWallsPosition & (1ULL << wallPosition)));
+		return !((m_vWallsPosition & m_vOverlap[wallPosition]) || HasHWall(wallPosition));
 	}
 
 	[[nodiscard]] bool HasPath(std::uint8_t playerIndex) const noexcept;
@@ -151,10 +152,8 @@ private:
 		{EDirection::Top, -9}
 	} };
 
-	std::uint64_t m_hWallsPosition = 0;
-	std::uint64_t m_vWallsPosition = 0;
 
-	std::array<Cell, 2> m_players { (4, 0), (4, 8) }; // peut être un uint8_t _pawn[2]
+	std::array<Cell, 2> m_players{ { { 4, 0 },{ 4, 8 } } }; // peut être un uint8_t _pawn[2]
 
 	std::array<std::uint8_t, 2> m_wallsLeft{ 10, 10 }; // peut être un uint8_t _pawn[2]
 

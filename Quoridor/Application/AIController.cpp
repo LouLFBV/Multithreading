@@ -14,11 +14,6 @@ void AIController::SetId(std::uint8_t newId)
 	}
 }
 
-void AIController::Reset() noexcept
-{
-	m_firstGame.ResetGame();
-	//m_aiMCTS.Reset();
-}
 
 void AIController::MoveAction(Move newMove) noexcept
 {
