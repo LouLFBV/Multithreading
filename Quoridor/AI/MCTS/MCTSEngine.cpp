@@ -251,11 +251,8 @@ void MCTSEngine::ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8
 
 void MCTSEngine::ExecuteBackPropagation(std::uint16_t nodeIndex)
 {
-	Node& child = tree_[nodeIndex];
-	std::uint16_t n;
-	std::int16_t w;
-	n = child.n_;
-	w = child.w_;
+	std::uint16_t n = tree_[nodeIndex].n_;
+	std::int16_t w = tree_[nodeIndex].w_;
 
 	std::stack<std::uint16_t> copyHistory(history_);
 	std::uint16_t currentIndex;
