@@ -197,7 +197,16 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 
 	Game game = node.game_;
 	std::vector<Move>possibleMove = node.possibleMoves_;
-	
+	/*std::uint8_t P1x = game.GetPlayer1().GetX();
+	std::uint8_t P1y = game.GetPlayer1().GetY();
+	std::uint8_t P2x = game.GetPlayer2().GetX();
+	std::uint8_t P2y = game.GetPlayer2().GetY();
+	LOG_INFO("Pos P1 : " + std::to_string(game.GetPlayer1().GetIndexPosition()));
+	LOG_INFO("Pos P2 : " + std::to_string(game.GetPlayer2().GetIndexPosition()));
+	LOG_INFO("Pos P1 : {" + std::to_string(P1x) + ", " + std::to_string(P1y) + "}");
+	LOG_INFO("Pos P2 : {" + std::to_string(P2x) + ", " + std::to_string(P2y) + "}");
+	LOG_INFO("node player : " + std::to_string(node.player_));*/
+
 	while (!game.IsGameOver() && depth != MAX_MOVE)
 	{
 		LOG_INFO("PLayer 1 Won ? : " + std::to_string(game.HasPlayerWon(0)));
@@ -225,12 +234,12 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 	{
 		result = 1;
 	}
-	else
+	else if(!game.HasPlayerWon(node.player_))
 	{
 		result = -1;
 	}
 	LOG_INFO("RESULT PLAYOUT : " + std::to_string(result));
-	throw;
+	
 	
 	return result;
 }
