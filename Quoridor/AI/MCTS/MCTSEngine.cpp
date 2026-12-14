@@ -34,12 +34,12 @@ Move MCTSEngine::MCTSSearch(std::uint8_t searchTime)
 Move MCTSEngine::Loop(std::uint8_t searchTime)
 {
 	RESET_TIME;
-	std::uint64_t started = GET_ELAPSED_MILLISECONDS;
-	std::uint64_t currentTime;
-	std::uint64_t TimerMs;
-	std::uint64_t ProcessCreateALLChildrens;
-	std::uint64_t ProcessOneChildrenTime;
-	std::uint64_t ProcessEvaluateUCT;
+	float started = GET_ELAPSED_MILLISECONDS;
+	float currentTime;
+	float TimerMs;
+	float ProcessCreateALLChildrens;
+	float ProcessOneChildrenTime;
+	float ProcessEvaluateUCT;
 
 	Move selectedMove;
 	std::uint8_t depth = 0;
@@ -78,9 +78,9 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 
 		if (!NodeHasAllChildrens(currentNodeIdx_))
 		{
-			ProcessCreateALLChildrens = GET_ELAPSED_MILLISECONDS;
+			ProcessCreateALLChildrens = GET_ELAPSED_MILLISECONDSF;
 			CreateAllChildrens(currentNodeIdx_);
-			currentTime = GET_ELAPSED_MILLISECONDS;
+			currentTime = GET_ELAPSED_MILLISECONDSF;
 
 			ProcessCreateALLChildrens = currentTime - ProcessCreateALLChildrens;
 			LOG_INFO("ProcessCreateALLChildrens Time : " + std::to_string(ProcessCreateALLChildrens) + " Childrens :" + std::to_string(tree_[currentNodeIdx_].numChildrens_));
@@ -88,9 +88,9 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 		
 		if(!NodeHasAllChildrenInit(currentNodeIdx_))
 		{
-			ProcessOneChildrenTime = GET_ELAPSED_MILLISECONDS;
+			ProcessOneChildrenTime = GET_ELAPSED_MILLISECONDSF;
 			ProcessOneChildren(currentNodeIdx_, depth);
-			currentTime = GET_ELAPSED_MILLISECONDS;
+			currentTime = GET_ELAPSED_MILLISECONDSF;
 
 			ProcessOneChildrenTime = currentTime - ProcessOneChildrenTime;
 			LOG_INFO("ProcessOneChildren Time : " + std::to_string(ProcessOneChildrenTime));
@@ -101,9 +101,9 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 		{
 			tree_[currentNodeIdx_].ClearPossibleMoves();
 
-			ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDS;
+			ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDSF;
 			auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(tree_[currentNodeIdx_].firstChildIndex_, tree_[currentNodeIdx_].numChildrens_);
-			currentTime = GET_ELAPSED_MILLISECONDS;
+			currentTime = GET_ELAPSED_MILLISECONDSF;
 
 			ProcessEvaluateUCT = currentTime - ProcessEvaluateUCT;
 			LOG_INFO("ProcessEvaluateUCT Time : " + std::to_string(ProcessEvaluateUCT));
@@ -129,7 +129,7 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 		depth++;*/
 	}
 
-	currentTime = GET_ELAPSED_MILLISECONDS;
+	currentTime = GET_ELAPSED_MILLISECONDSF;
 	TimerMs = currentTime - started;
 	LOG_INFO("Decision Time : " + std::to_string(TimerMs));
 
@@ -138,8 +138,13 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 
 void MCTSEngine::SetToRootNode() noexcept
 {
+	LOG_INFO("ENTER IN SetToRootNode");
 	while (tree_[history_.top()].parentIndex_.has_value() == true)
 	{
+		if (history_.empty())
+		{
+			LOG_INFO("HISTORIQUE VIDE ON DEVRAIT PAS ENTRER ICI");
+		}
 		history_.pop();
 	}
 
@@ -185,6 +190,18 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex)
 
 std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t depth)
 {
+	LOG_INFO("ENTER IN ExecutePlayout");
+	float startedWhile;
+	float startedP1;
+	float startedP2;
+	float currentWhile;
+	float currentP1;
+	float currentP2;
+	float timers;
+	
+	float started = GET_ELAPSED_MILLISECONDSF;
+	float current;
+
 	Node& node = tree_[nodeIndex];
 
 	auto moveToMake = [this](const std::vector<Move>& possibleMoves)
@@ -199,16 +216,29 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 	Game game = node.game_;
 	std::vector<Move>possibleMove = node.possibleMoves_;
 
-	while (game.IsGameOver() || depth != MAX_MOVE)
+	while (!game.IsGameOver() || depth != MAX_MOVE)
 	{
+		LOG_INFO("ENTER IN While ExecutePlayout");
+		startedWhile = GET_ELAPSED_MILLISECONDSF;
 		//P1
+		startedP1 = GET_ELAPSED_MILLISECONDSF;
 		game.MakeMove(moveToMake(possibleMove));
+		possibleMove.clear();
 		game.GetLegalsMoves(possibleMove);
+		currentP1 = GET_ELAPSED_MILLISECONDSF;
+		LOG_INFO("One Move P1 Time : " + std::to_string(currentP1 - startedP1));
 		//P2
+		startedP2 = GET_ELAPSED_MILLISECONDSF;
 		game.MakeMove(moveToMake(possibleMove));
+		possibleMove.clear();
 		game.GetLegalsMoves(possibleMove);
+		currentP2 = GET_ELAPSED_MILLISECONDSF;
+		LOG_INFO("One Move P2 Time : " + std::to_string(currentP2 - startedP2));
 
 		depth++;
+		currentWhile = GET_ELAPSED_MILLISECONDSF;
+		timers = currentWhile - startedWhile;
+		//LOG_INFO("One Move Time : " + std::to_string(timers));
 	}
 
 	std::int16_t result;
@@ -224,6 +254,10 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 	{
 		result = -1;
 	}
+
+	current = GET_ELAPSED_MILLISECONDSF;
+	timers = current - started;
+	LOG_INFO("ExecutePlayout Time : " + std::to_string(timers));
 
 	return result;
 }
@@ -244,6 +278,7 @@ void MCTSEngine::ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8
 
 void MCTSEngine::ExecuteBackPropagation(std::uint16_t nodeIndex)
 {
+	LOG_INFO("ENTER IN ExecuteBackPropagation");
 	Node& child = tree_[nodeIndex];
 	std::uint16_t n;
 	std::int16_t w;
@@ -303,6 +338,7 @@ std::pair<float, std::uint16_t> MCTSEngine::EvaluateAllUCT(std::uint16_t firstCh
 
 void MCTSEngine::ProcessOneChildren(std::uint16_t nodeIndex, std::uint8_t depth)
 {
+	LOG_INFO("ENTER IN PROCESSONECHILDREN");
 	std::vector<std::uint16_t> childNotInit;
 	childNotInit.reserve(tree_[nodeIndex].numChildrens_);
 

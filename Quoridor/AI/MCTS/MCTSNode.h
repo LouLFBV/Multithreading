@@ -6,7 +6,9 @@
 #include <vector>
 #include <utility>
 #include <optional>
+
 #include "Core/Game.h"
+#include "Utils/Logger.h"
 		
 
 struct Node //min : 53 octets max : 319 octets
@@ -46,6 +48,7 @@ struct Node //min : 53 octets max : 319 octets
 
 	inline void Initialize() noexcept
 	{
+		LOG_INFO("ENTER IN Initialize");
 		game_.MakeMove(currentMove_);
 		player_ = game_.GetCurrentPlayerId();
 		game_.GetLegalsMoves(possibleMoves_);
