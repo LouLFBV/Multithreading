@@ -4,88 +4,49 @@
 
 #include <cstdint>
 #include <vector>
-#include <stack>
+#include <memory>
+#include <thread>
+#include <atomic>
 #include <cmath>
+#include <random>
 
 #include "AI/MCTS/MCTSNode.h"
 #include "Core/Game.h"
 
-//19 140 000 d'octets = 19.14 Mo  = tree_ 
-//19,14 Mo + 59 octets MAX
-//3 180 000 d'octets = 3.18 Mo = tree_
 class MCTSEngine
 {
 private:
-	// float = 4 octets
-	static constexpr float UCT_CONST = 0.5f; // 0.2f std::sqrt(2);
-	static constexpr std::uint16_t NB_SIMULATIONS = 60000;// 4 octets
-	static constexpr std::uint8_t MAX_MOVE = 100;// 1 octets
+	static constexpr float UCT_CONST = 1.414f;
+	static constexpr std::uint32_t NB_SIMULATIONS = 60000;
+	static constexpr std::uint8_t MAX_MOVE = 150;
 
-	std::vector <Node> tree_;
-	std::stack<std::uint16_t> history_;// 40 octets
-	std::uint16_t currentIndex_;// 2 octets
+	Node* root_ = nullptr;
+	std::vector<std::unique_ptr<ThreadArena>> arenas_;
+	unsigned int numThreads_ = 4;
 
-	// ptr = 8 octets
 	Game game_;
-	std::uint8_t movesPlayed_;
-	
+
 public:
-	MCTSEngine() = default;
+	MCTSEngine();
 
 	void Initialize(const Game& game);
 
-	Move MCTSSearch(std::uint8_t searchTime);
+	Move MCTSSearch(std::uint32_t searchTime);
 
 private:
-	[[nodiscard]] inline float average(std::uint16_t numberVisits, std::int16_t sommResults)
-	{
-		return sommResults / numberVisits;
-	}
+	static std::mt19937& GetRng();
 
-	//TODO si possible utiliser la méthode Héron pour supprimer la racine
-	/*[[nodiscard]] float uctSquare(float lnParent, std::uint16_t numberVisits, std::int16_t sommResults)
-	{
-		float resultAverage = average(numberVisits, sommResults);
-		return (resultAverage * resultAverage) + (UCT_CONST * UCT_CONST) * (lnParent / numberVisits);
-	}*/
+	void WorkerLoop(unsigned int threadId, std::uint32_t searchTime, std::stop_token stoken);
 
-	[[nodiscard]] inline float uctDefault(float lnParent, std::uint16_t numberVisits, std::int16_t sommResults)
-	{
-		return average(numberVisits, sommResults) + UCT_CONST * std::sqrtf(lnParent / numberVisits);
-	}
+	Node* Selection(Node* root, Game& localGame);
 
-	
-	Move loop(std::uint8_t searchTime);
+	Node* Expansion(Node* leaf, Game& localGame, ThreadArena& arena);
 
-	inline Move BestNextMove(std::uint16_t bestChildrenIndex) noexcept
-	{
-		return tree_[bestChildrenIndex].currentMove_;
-	}
+	std::uint8_t ExecutePlayout(Game& localGame);
 
-	inline bool nodeHasAllChildrens(std::uint16_t nodeIndex) const noexcept
-	{
-		return tree_[nodeIndex].numChildrens_ == tree_[nodeIndex].possibleMoves_.size();
-	}
+	void ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId);
 
-	[[nodiscard]] std::uint16_t GetId(const Node& currentNode);
-
-	
-	//avant d'appeler cette fonction le dernier node qui devra être sur l'historique ça devra être le node qui appelle cette fonction
-	void CreateAllChildrens(std::uint16_t parentIndex) noexcept;
-
-	std::int16_t ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t depth);
-
-	void ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens, std::uint8_t depth);
-
-	
-	void ExecuteBackPropagation(std::uint16_t nodeIndex);
-
-	void ExecuteAllBackPropagation(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens);
-
-	
-	std::pair<float, std::uint16_t> EvaluateAllUCT(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens);
-
-	
+	Move BestNextMove() const noexcept;
 };
 
 #endif // !MCTSENGINE_H

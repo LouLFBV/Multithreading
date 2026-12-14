@@ -47,7 +47,7 @@ void AIController::OnOpponentMove(Move oppMove)
 {
 	MoveAction(oppMove);
 	LOG_INFO("Enter in Opponent Move, next line is if !m_firstGame.IsGameOver()");
-	AIProcess();
+	//AIProcess();
 	if (!m_firstGame.IsGameOver())
 	{
 		LOG_INFO("if !m_firstGame.IsGameOver()");

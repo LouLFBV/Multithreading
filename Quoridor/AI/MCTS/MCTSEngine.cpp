@@ -1,272 +1,261 @@
 #include "AI/MCTS/MCTSEngine.h"
 
 #include <algorithm>
-#include <iterator>
-#include <random>
-#include <optional>
 #include <string>
-
 
 #include "Utils/Logger.h"
 #include "Utils/Timer.h"
+
+MCTSEngine::MCTSEngine()
+{
+	unsigned int hw = std::thread::hardware_concurrency();
+	numThreads_ = (hw > 0) ? hw : 4;
+}
+
+std::mt19937& MCTSEngine::GetRng()
+{
+	thread_local std::mt19937 gen(std::random_device{}());
+	return gen;
+}
 
 void MCTSEngine::Initialize(const Game& game)
 {
 	LOG_INFO("enter in MCTS INITIALIZE");
 	game_ = game;
-	tree_.reserve(NB_SIMULATIONS);
-	history_.push(
-		GetId(
-			tree_.emplace_back(game_, 0, game_.GetLegalsMoves())
-		)
-	);
-}
 
-Move MCTSEngine::MCTSSearch(std::uint8_t searchTime)
-{
-	LOG_INFO("enter in MCTS SEARCH");
-	return loop(searchTime);
-}
-
-Move MCTSEngine::loop(std::uint8_t searchTime)
-{
-	RESET_TIME;
-	std::uint64_t started = GET_ELAPSED_MILLISECONDS;
-	std::uint64_t currentTime;
-	std::uint64_t TimerMs;
-	std::uint64_t ProcessCreateALLChildrens;
-	std::uint64_t ProcessALLPlayouts;
-	std::uint64_t ProcessAllBackPropagation;
-	std::uint64_t ProcessEvaluateUCT;
-
-	Move selectedMove;
-	std::uint8_t depth = 0;
-	while (HAVE_EXPIRED(searchTime) || tree_.size() < tree_.capacity())
+	if (arenas_.empty())
 	{
-		currentIndex_ = history_.top();
-		Node& currentnode = tree_[currentIndex_];
-
-		if (!nodeHasAllChildrens(currentIndex_))
+		arenas_.reserve(numThreads_);
+		for (unsigned int i = 0; i < numThreads_; ++i)
 		{
-			ProcessCreateALLChildrens = GET_ELAPSED_MILLISECONDS;
-			CreateAllChildrens(currentIndex_);
-			currentTime = GET_ELAPSED_MILLISECONDS;
-
-			ProcessCreateALLChildrens = currentTime - ProcessCreateALLChildrens;
-			LOG_INFO("ProcessCreateALLChildrens Time : " + std::to_string(ProcessCreateALLChildrens));
-
-
-			ProcessALLPlayouts = GET_ELAPSED_MILLISECONDS;
-			ExecuteAllPlayouts(currentnode.firstChildIndex_, currentnode.numChildrens_, depth);
-			currentTime = GET_ELAPSED_MILLISECONDS;
-			ProcessALLPlayouts = currentTime - ProcessALLPlayouts;
-			LOG_INFO("ProcessALLPlayouts Time : " + std::to_string(ProcessALLPlayouts));
-
-
-			//frees the memory allocated for possibleMoves (its capacity and size are now 0; the vector is now only 32 bytes)
-			currentnode.ClearPossibleMoves();
-
-			ProcessAllBackPropagation = GET_ELAPSED_MILLISECONDS;
-			ExecuteAllBackPropagation(currentnode.firstChildIndex_, currentnode.numChildrens_);
-			currentTime = GET_ELAPSED_MILLISECONDS;
-			ProcessAllBackPropagation = currentTime - ProcessAllBackPropagation;
-			LOG_INFO("ProcessAllBackPropagation Time : " + std::to_string(ProcessAllBackPropagation));
-
+			arenas_.push_back(std::make_unique<ThreadArena>(NB_SIMULATIONS));
 		}
-
-		ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDS;
-		auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(currentnode.firstChildIndex_, currentnode.numChildrens_);
-		currentTime = GET_ELAPSED_MILLISECONDS;
-		ProcessEvaluateUCT = currentTime - ProcessEvaluateUCT;
-		LOG_INFO("ProcessEvaluateUCT Time : " + std::to_string(ProcessEvaluateUCT));
-
-
-		history_.push(bestChildrenIndex);
-
-		selectedMove = BestNextMove(bestChildrenIndex);
-		depth++;
 	}
 
-	currentTime = GET_ELAPSED_MILLISECONDS;
-	TimerMs = currentTime - started;
-	LOG_INFO("Decision Time : " + std::to_string(TimerMs));
+	for (auto& arena : arenas_)
+	{
+		arena->reset();
+	}
 
+	root_ = arenas_[0]->allocate(1);
+	if (root_)
+	{
+		root_->parent = nullptr;
+		root_->player_ = 1 - game_.GetCurrentPlayerId();
+		root_->possibleMoves_ = game_.GetLegalsMoves();
+	}
+}
+
+Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
+{
+	LOG_INFO("enter in MCTS SEARCH");
+	RESET_TIME;
+	std::uint64_t started = GET_ELAPSED_MILLISECONDS;
+	if (!root_)
+	{
+		return Move{};
+	}
+	if (root_->possibleMoves_.size() == 1)
+	{
+		return root_->possibleMoves_[0];
+	}
+	{
+		std::vector<std::jthread> workers;
+		workers.reserve(numThreads_);
+
+		for (unsigned int i = 0; i < numThreads_; ++i)
+		{
+			workers.emplace_back([this, i, searchTime](std::stop_token stoken) {WorkerLoop(i, searchTime, stoken);});
+		}
+	}
+	Move selectedMove = BestNextMove();
+	std::uint64_t timerMs = GET_ELAPSED_MILLISECONDS - started;
+	LOG_INFO("Decision Time : " + std::to_string(timerMs) + " ms | Root visits : " + std::to_string(root_->n_.load()));
 	return selectedMove;
 }
 
-[[nodiscard]] std::uint16_t MCTSEngine::GetId(const Node& currentNode)
+void MCTSEngine::WorkerLoop(unsigned int threadId, std::uint32_t searchTime, std::stop_token stoken)
 {
-	auto it = std::find(tree_.begin(), tree_.end(), currentNode);
-	if (it == tree_.end())
+	ThreadArena& myArena = *arenas_[threadId];
+
+	while (!stoken.stop_requested() && !HAVE_EXPIRED(searchTime))
 	{
-		LOG_ERROR("CurrentNode not found");
-		throw;
-		// Exception
-	}
-	return std::distance(tree_.begin(), it);
-}
-
-void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex) noexcept
-{
-	// first child Index because the id begin at 0 so endIndex = size
-	Node& nodeParent = tree_[parentIndex];
-	nodeParent.firstChildIndex_ = tree_.size();
-
-	std::vector<Move> possibleMoves = nodeParent.possibleMoves_;
-
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	
-
-	std::uint64_t started;
-	std::uint64_t currentTime;
-	std::uint64_t Timer;
-	while (!nodeHasAllChildrens(parentIndex))
-	{
-		started = GET_ELAPSED_MILLISECONDS;
-		std::uniform_int_distribution<> dist(0, possibleMoves.size() - 1);
-		std::uint8_t randomMove = dist(gen);
-
-		Move currentMoveChild = possibleMoves[randomMove];
-		std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
-		Node& nodeChild = tree_.emplace_back(game_, parentIndex, idChild);
-		nodeChild.game_.MakeMove(currentMoveChild);
-		nodeChild.player_ = nodeChild.game_.GetCurrentPlayerId();
-		nodeChild.currentMove_ = currentMoveChild;
-		nodeChild.possibleMoves_ = std::move(nodeChild.game_.GetLegalsMoves());
-
-		nodeParent.numChildrens_ += 1;
-
-		possibleMoves.erase(std::next(possibleMoves.begin(), randomMove));
-
-		currentTime = GET_ELAPSED_MILLISECONDS;
-		Timer = currentTime - started;
-		LOG_INFO("Time for create 1 Node Child : " + std::to_string(Timer));
+		Game localGame = game_;
+		Node* node = Selection(root_, localGame);
+		node = Expansion(node, localGame, myArena);
+		std::uint8_t winnerId = ExecutePlayout(localGame);
+		ExecuteBackPropagation(node, winnerId);
 	}
 }
 
-std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t depth)
+Node* MCTSEngine::Selection(Node* root, Game& localGame)
 {
-	Node& node = tree_[nodeIndex];
+	Node* current = root;
 
-	std::random_device rd;
-	std::mt19937 gen(rd());
-
-	auto moveToMake = [&gen](const std::vector<Move>& possibleMoves)
+	while (current->enu.load(std::memory_order_acquire) == State::Full && current->numChildrens_ > 0)
+	{
+		Node* children = current->firstChild.load(std::memory_order_acquire);
+		std::uint8_t count = current->numChildrens_;
+		if (!children || count == 0)
+			break;
+		Node* bestChild = nullptr;
+		float bestUCT = -1e9f;
+		uint32_t parentVisits = current->n_.load(std::memory_order_relaxed);
+		float lnNparent = std::logf(static_cast<float>(std::max(1u, parentVisits)));
+		for (std::uint8_t i = 0; i < count; ++i)
 		{
-			std::uniform_int_distribution<> dist(0, possibleMoves.size() - 1);
-			std::uint8_t randomMove = dist(gen);
-			/*auto it = std::find(possibleMoves.begin(), possibleMoves.end(), randomMove);
-			if (it == possibleMoves.end())
+			Node* child = &children[i];
+			uint32_t visits = child->n_.load(std::memory_order_relaxed);
+			uint32_t vLoss = child->virtualLoss_.load(std::memory_order_relaxed);
+			uint32_t effectiveVisits = visits + vLoss;
+			float uct;
+			if (effectiveVisits == 0)
 			{
-				LOG_ERROR("randomMove not found");
-				throw;
-			}*/
-
-			return possibleMoves[randomMove];
-		};
-
-
-	Game game = node.game_;
-	std::vector<Move>possibleMove = node.possibleMoves_;
-
-	while (node.game_.IsGameOver() || depth != MAX_MOVE)
-	{
-		//P1
-		game.MakeMove(moveToMake(possibleMove));
-		game.GetLegalsMoves(possibleMove);
-		//P2
-		game.MakeMove(moveToMake(possibleMove));
-		game.GetLegalsMoves(possibleMove);
-
-		depth++;
+				uct = 1e9f + std::uniform_real_distribution<float>(0.0f, 1.0f)(GetRng());
+			}
+			else
+			{
+				float score = static_cast<float>(child->w_.load(std::memory_order_relaxed)) / Node::SCORE_SCALE;
+				float exploitation = (score - static_cast<float>(vLoss)) / static_cast<float>(effectiveVisits);
+				float exploration = UCT_CONST * std::sqrtf(lnNparent / static_cast<float>(effectiveVisits));
+				uct = exploitation + exploration;
+			}
+			if (uct > bestUCT)
+			{
+				bestUCT = uct;
+				bestChild = child;
+			}
+		}
+		if (!bestChild)
+			break;
+		bestChild->virtualLoss_.fetch_add(1, std::memory_order_relaxed);
+		current = bestChild;
+		localGame.MakeMove(current->currentMove_);
 	}
 
-	std::int16_t result;
-	if (depth == MAX_MOVE)
-	{
-		result = 0;
-	}
-	else if (node.game_.HasPlayerWon(node.player_))
-	{
-		result = 1;
-	}
-	else
-	{
-		result = -1;
-	}
-
-	return result;
+	return current;
 }
 
-void MCTSEngine::ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens, std::uint8_t depth)
+Node* MCTSEngine::Expansion(Node* leaf, Game& localGame, ThreadArena& arena)
 {
-	Node& child = tree_[firstChildrenIndex];
-	for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
+	if (localGame.IsGameOver())
+		return leaf;
+
+	uint8_t expected = State::Free;
+	if (leaf->enu.compare_exchange_strong(expected, State::inWork, std::memory_order_acquire))
 	{
-		child = tree_[firstChildrenIndex + childrenIndex];
-		std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
-
-
-		child.n_ = 1;
-		child.w_ = ExecutePlayout(currentChildrenIndex, depth);
-	}
-}
-
-void MCTSEngine::ExecuteBackPropagation(std::uint16_t nodeIndex)
-{
-	Node& child = tree_[nodeIndex];
-	std::uint16_t n;
-	std::int16_t w;
-	n = child.n_;
-	w = child.w_;
-
-	std::stack<std::uint16_t> copyHistory = history_;
-	std::uint16_t currentIndex;
-
-	while (child.parentIndex_.has_value())
-	{
-		copyHistory.pop();
-		currentIndex = copyHistory.top();
-		Node& parent = tree_[currentIndex];
-
-		parent.n_ += n;
-		parent.w_ += w;
-		n = parent.n_;
-		w = parent.w_;
-	}
-}
-
-void MCTSEngine::ExecuteAllBackPropagation(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens)
-{
-	for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
-	{
-		std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
-		ExecuteBackPropagation(currentChildrenIndex);
-	}
-}
-
-std::pair<float, std::uint16_t> MCTSEngine::EvaluateAllUCT(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens)
-{
-	float bestUCT = 0.0f;
-	std::uint16_t bestIndex;
-	std::uint16_t parentId = tree_[firstChildrenIndex].parentIndex_.value();
-
-	float lnNparent = std::logf(tree_[parentId].n_);
-	Node& child = tree_[firstChildrenIndex];
-	for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
-	{
-		std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
-		child = tree_[currentChildrenIndex];
-
-		float uct = uctDefault(lnNparent, child.n_, child.w_);
-
-		if (uct > bestUCT)
+		if (leaf->possibleMoves_.empty())
 		{
-			bestUCT = uct;
-			bestIndex = currentChildrenIndex;
+			leaf->possibleMoves_ = localGame.GetLegalsMoves();
+		}
+
+		size_t count = leaf->possibleMoves_.size();
+		if (count > 0)
+		{
+			std::shuffle(leaf->possibleMoves_.begin(), leaf->possibleMoves_.end(), GetRng());
+			std::uint8_t moverId = localGame.GetCurrentPlayerId();
+
+			Node* childrenBlock = arena.allocate(count);
+			if (childrenBlock)
+			{
+				for (size_t i = 0; i < count; ++i)
+				{
+					childrenBlock[i].parent = leaf;
+					childrenBlock[i].currentMove_ = leaf->possibleMoves_[i];
+					childrenBlock[i].player_ = moverId;
+				}
+
+				leaf->ClearPossibleMoves();
+				leaf->numChildrens_ = static_cast<std::uint8_t>(count);
+				leaf->firstChild.store(childrenBlock, std::memory_order_release);
+				leaf->enu.store(State::Full, std::memory_order_release);
+
+				Node* chosenChild = &childrenBlock[0];
+				chosenChild->virtualLoss_.fetch_add(1, std::memory_order_relaxed);
+				localGame.MakeMove(chosenChild->currentMove_);
+				return chosenChild;
+			}
+		}
+
+		leaf->enu.store(State::Free, std::memory_order_release);
+	}
+
+	return leaf;
+}
+
+std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame)
+{
+	std::uint8_t depth = 0;
+	std::vector<Move> possibleMoves;
+	auto& gen = GetRng();
+
+	while (!localGame.IsGameOver() && depth < MAX_MOVE)
+	{
+		possibleMoves = localGame.GetLegalsMoves();
+		if (possibleMoves.empty())
+			break;
+		std::uniform_int_distribution<size_t> dist(0, possibleMoves.size() - 1);
+		localGame.MakeMove(possibleMoves[dist(gen)]);
+		++depth;
+	}
+
+	if (localGame.IsGameOver() == 0)
+		return 0;
+	if (localGame.IsGameOver() == 1)
+		return 1;
+	return 2;
+}
+
+void MCTSEngine::ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId)
+{
+	Node* current = leaf;
+
+	while (current != nullptr)
+	{
+		current->n_.fetch_add(1, std::memory_order_relaxed);
+
+		int64_t points = 0;
+		if (winnerId == 2)
+		{
+			points = Node::SCORE_SCALE / 2;
+		}
+		else if (winnerId == current->player_)
+		{
+			points = Node::SCORE_SCALE;
+		}
+
+		current->w_.fetch_add(points, std::memory_order_relaxed);
+
+		if (current != root_)
+		{
+			current->virtualLoss_.fetch_sub(1, std::memory_order_relaxed);
+		}
+
+		current = current->parent;
+	}
+}
+
+Move MCTSEngine::BestNextMove() const noexcept
+{
+	if (!root_ || root_->numChildrens_ == 0)
+		return Move{};
+
+	Node* children = root_->firstChild.load(std::memory_order_acquire);
+	if (!children)
+		return Move{};
+
+	uint32_t bestVisits = 0;
+	Move bestMove = children[0].currentMove_;
+
+	for (std::uint8_t i = 0; i < root_->numChildrens_; ++i)
+	{
+		uint32_t visits = children[i].n_.load(std::memory_order_relaxed);
+		if (visits > bestVisits)
+		{
+			bestVisits = visits;
+			bestMove = children[i].currentMove_;
 		}
 	}
 
-	return std::make_pair(bestUCT, bestIndex);
+	return bestMove;
 }
