@@ -38,69 +38,85 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 	std::uint64_t currentTime;
 	std::uint64_t TimerMs;
 	std::uint64_t ProcessCreateALLChildrens;
-	std::uint64_t ProcessALLPlayouts;
-	std::uint64_t ProcessAllBackPropagation;
+	std::uint64_t ProcessOneChildrenTime;
 	std::uint64_t ProcessEvaluateUCT;
 
 	Move selectedMove;
 	std::uint8_t depth = 0;
 	while (HAVE_EXPIRED(searchTime) || tree_.size() < tree_.capacity())
 	{
-		currentIndex_ = history_.top();
-		Node& currentnode = tree_[currentIndex_];
+		currentNodeIdx_ = history_.top();
+		//Node& currentnode = tree_[currentIndex_];
 
-		if (!nodeHasAllChildrens(currentIndex_))
+		//if (!nodeHasAllChildrens(currentIndex_))
+		//{
+		//	ProcessCreateALLChildrens = GET_ELAPSED_MILLISECONDS;
+		//	CreateAllChildrens(currentIndex_);
+		//	currentTime = GET_ELAPSED_MILLISECONDS;
+
+		//	ProcessCreateALLChildrens = currentTime - ProcessCreateALLChildrens;
+		//	LOG_INFO("ProcessCreateALLChildrens Time : " + std::to_string(ProcessCreateALLChildrens));
+
+
+		//	ProcessALLPlayouts = GET_ELAPSED_MILLISECONDS;
+		//	ExecuteAllPlayouts(currentnode.firstChildIndex_, currentnode.numChildrens_, depth);
+		//	currentTime = GET_ELAPSED_MILLISECONDS;
+		//	ProcessALLPlayouts = currentTime - ProcessALLPlayouts;
+		//	LOG_INFO("ProcessALLPlayouts Time : " + std::to_string(ProcessALLPlayouts));
+
+
+		//	//frees the memory allocated for possibleMoves (its capacity and size are now 0; the vector is now only 32 bytes)
+		//	currentnode.ClearPossibleMoves();
+
+		//	ProcessAllBackPropagation = GET_ELAPSED_MILLISECONDS;
+		//	ExecuteAllBackPropagation(currentnode.firstChildIndex_, currentnode.numChildrens_);
+		//	currentTime = GET_ELAPSED_MILLISECONDS;
+		//	ProcessAllBackPropagation = currentTime - ProcessAllBackPropagation;
+		//	LOG_INFO("ProcessAllBackPropagation Time : " + std::to_string(ProcessAllBackPropagation));
+
+		//}
+
+		if (!NodeHasAllChildrens(currentNodeIdx_))
 		{
 			ProcessCreateALLChildrens = GET_ELAPSED_MILLISECONDS;
-			CreateAllChildrens(currentIndex_);
+			CreateAllChildrens(currentNodeIdx_);
 			currentTime = GET_ELAPSED_MILLISECONDS;
 
 			ProcessCreateALLChildrens = currentTime - ProcessCreateALLChildrens;
 			LOG_INFO("ProcessCreateALLChildrens Time : " + std::to_string(ProcessCreateALLChildrens));
-
-
-			ProcessALLPlayouts = GET_ELAPSED_MILLISECONDS;
-			ExecuteAllPlayouts(currentnode.firstChildIndex_, currentnode.numChildrens_, depth);
-			currentTime = GET_ELAPSED_MILLISECONDS;
-			ProcessALLPlayouts = currentTime - ProcessALLPlayouts;
-			LOG_INFO("ProcessALLPlayouts Time : " + std::to_string(ProcessALLPlayouts));
-
-
-			//frees the memory allocated for possibleMoves (its capacity and size are now 0; the vector is now only 32 bytes)
-			currentnode.ClearPossibleMoves();
-
-			ProcessAllBackPropagation = GET_ELAPSED_MILLISECONDS;
-			ExecuteAllBackPropagation(currentnode.firstChildIndex_, currentnode.numChildrens_);
-			currentTime = GET_ELAPSED_MILLISECONDS;
-			ProcessAllBackPropagation = currentTime - ProcessAllBackPropagation;
-			LOG_INFO("ProcessAllBackPropagation Time : " + std::to_string(ProcessAllBackPropagation));
-
 		}
+		
+		if(!NodeHasAllChildrenInit(currentNodeIdx_))
+		{
+			ProcessOneChildrenTime = GET_ELAPSED_MILLISECONDS;
+			ProcessOneChildren(currentNodeIdx_, depth);
+			currentTime = GET_ELAPSED_MILLISECONDS;
 
-		/*if (!nodeHasAllChildrens(currentIndex_))
-		* {
-		*		CreateAllChildrens(currentIndex_);
-		* }
-		* 
-		* if(!nodeHasAllChildrenInit(currentIndex_))
-		* {
-		*		ProcessOneChildren(currentIndex_, depth);
-		*		SetToRootNode();
-		*		currentIndex = history_.top();
-		* }
-		* else
-		* {
-		*	tree_[currentIndex].ClearPossibleMoves();
-		* }
-		* 
-		* auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(tree_[currentIndex].firstChildIndex_, tree_[currentIndex].numChildrens_);
-		* history_.push(bestChildrenIndex);
-		* selectedMove = BestNextMove(bestChildrenIndex);
-		* depth++;
-		*/
+			ProcessOneChildrenTime = currentTime - ProcessOneChildrenTime;
+			LOG_INFO("ProcessOneChildren Time : " + std::to_string(ProcessOneChildrenTime));
+			SetToRootNode();
+			currentNodeIdx_ = history_.top();
+		}
+		else
+		{
+			tree_[currentNodeIdx_].ClearPossibleMoves();
+
+			ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDS;
+			auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(tree_[currentNodeIdx_].firstChildIndex_, tree_[currentNodeIdx_].numChildrens_);
+			currentTime = GET_ELAPSED_MILLISECONDS;
+
+			ProcessEvaluateUCT = currentTime - ProcessEvaluateUCT;
+			LOG_INFO("ProcessEvaluateUCT Time : " + std::to_string(ProcessEvaluateUCT));
+
+			history_.push(bestChildrenIndex);
+			selectedMove = BestNextMove(bestChildrenIndex);
+			depth++;
+		}
+		
+		
 		
 
-		ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDS;
+		/*ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDS;
 		auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(currentnode.firstChildIndex_, currentnode.numChildrens_);
 		currentTime = GET_ELAPSED_MILLISECONDS;
 		ProcessEvaluateUCT = currentTime - ProcessEvaluateUCT;
@@ -110,7 +126,7 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 		history_.push(bestChildrenIndex);
 
 		selectedMove = BestNextMove(bestChildrenIndex);
-		depth++;
+		depth++;*/
 	}
 
 	currentTime = GET_ELAPSED_MILLISECONDS;
@@ -143,7 +159,7 @@ void MCTSEngine::SetToRootNode() noexcept
 	return std::distance(tree_.begin(), it);
 }
 
-void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex) noexcept
+void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex)
 {
 	// first child Index because the id begin at 0 so endIndex = size
 	Node& nodeParent = tree_[parentIndex];
@@ -162,7 +178,7 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex) noexcept
 		started = GET_ELAPSED_MILLISECONDS;
 
 		std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
-		tree_.emplace_back(game_, parentIndex, idChild, nodeParent.possibleMoves_.back());
+		tree_.emplace_back(nodeParent.game_, parentIndex, idChild, nodeParent.possibleMoves_.back());
 		nodeParent.numChildrens_ += 1;
 
 		nodeParent.possibleMoves_.pop_back();

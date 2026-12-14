@@ -25,6 +25,7 @@ private:
 
 	std::vector <Node> tree_;
 	std::stack<std::uint16_t> history_;// 40 octets
+	std::uint16_t currentNodeIdx_;
 
 	Game game_;
 	std::mt19937 gen_;
@@ -69,9 +70,10 @@ private:
 
 	inline bool NodeHasAllChildrenInit(std::uint16_t nodeIndex) const noexcept
 	{
+		std::uint16_t currentChildrenIndex;
 		for (std::uint16_t childrenIndex = 0; childrenIndex < tree_[nodeIndex].numChildrens_; ++childrenIndex)
 		{
-			std::uint16_t currentChildrenIndex = tree_[nodeIndex].firstChildIndex_ + childrenIndex;
+			currentChildrenIndex = tree_[nodeIndex].firstChildIndex_ + childrenIndex;
 			if (!tree_[currentChildrenIndex].isInitialize_)
 			{
 				return false;
@@ -86,7 +88,7 @@ private:
 
 	
 	//avant d'appeler cette fonction le dernier node qui devra être sur l'historique ça devra être le node qui appelle cette fonction
-	void CreateAllChildrens(std::uint16_t parentIndex) noexcept;
+	void CreateAllChildrens(std::uint16_t parentIndex);
 
 	std::int16_t ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t depth);
 
