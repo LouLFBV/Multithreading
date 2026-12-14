@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include <iterator>
-#include <random>
+
 #include <optional>
 #include <string>
 
@@ -14,6 +14,9 @@ void MCTSEngine::Initialize(const Game& game)
 {
 	LOG_INFO("enter in MCTS INITIALIZE");
 	game_ = game;
+	std::random_device rd;
+	gen_ = std::move(std::mt19937(rd()));
+
 	tree_.reserve(NB_SIMULATIONS);
 	history_.push(
 		GetId(
@@ -311,9 +314,6 @@ std::pair<float, std::uint16_t> MCTSEngine::EvaluateAllUCT(std::uint16_t firstCh
 
 void MCTSEngine::ProcessOneChildren(std::uint16_t nodeIndex, std::uint8_t depth)
 {
-	std::random_device rd;
-	std::mt19937 gen(rd());
-
 	std::vector<std::uint16_t> childNotInit;
 	childNotInit.reserve(tree_[nodeIndex].numChildrens_);
 
@@ -327,7 +327,7 @@ void MCTSEngine::ProcessOneChildren(std::uint16_t nodeIndex, std::uint8_t depth)
 	}
 
 	std::uniform_int_distribution<> dist(0, childNotInit.size() - 1);
-	std::uint16_t randomChildIdx = childNotInit[dist(gen)];
+	std::uint16_t randomChildIdx = childNotInit[dist(gen_)];
 	Node& child = tree_[randomChildIdx];
 
 	child.Initialize();

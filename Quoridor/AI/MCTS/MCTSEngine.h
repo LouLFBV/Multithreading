@@ -6,6 +6,7 @@
 #include <vector>
 #include <stack>
 #include <cmath>
+#include <random>
 
 #include "AI/MCTS/MCTSNode.h"
 #include "Core/Game.h"
@@ -20,14 +21,13 @@ private:
 	static constexpr float UCT_CONST = 0.5f; // 0.2f std::sqrt(2);
 	static constexpr std::uint16_t NB_SIMULATIONS = 60000;// 4 octets
 	static constexpr std::uint8_t MAX_MOVE = 100;// 1 octets
+	
 
 	std::vector <Node> tree_;
 	std::stack<std::uint16_t> history_;// 40 octets
-	std::uint16_t currentIndex_;// 2 octets
 
-	// ptr = 8 octets
 	Game game_;
-	std::uint8_t movesPlayed_;
+	std::mt19937 gen_;
 	
 public:
 	MCTSEngine() = default;
