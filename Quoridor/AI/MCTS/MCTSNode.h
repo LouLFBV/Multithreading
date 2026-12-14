@@ -36,13 +36,21 @@ struct Node //min : 53 octets max : 319 octets
 	};
 
 	//Children Node
-	Node(Game game, std::uint16_t parent, std::uint16_t currentId)
+	Node(Game game, std::uint16_t parent, std::uint16_t currentId, Move currentMove)
 		: game_(game)
 		, currentId_(currentId)
 		, parentIndex_(parent)
+		, currentMove_(currentMove)
 	{
 	};
 
+	inline void Initialize() noexcept
+	{
+		game_.MakeMove(currentMove_);
+		player_ = game_.GetCurrentPlayerId();
+		game_.GetLegalsMoves(possibleMoves_);
+		isInitialize_ = true;
+	}
 	inline void ClearPossibleMoves() noexcept
 	{
 		std::vector<Move>().swap(possibleMoves_);
