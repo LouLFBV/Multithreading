@@ -74,6 +74,23 @@ Move MCTSEngine::loop(std::uint8_t searchTime)
 
 		}
 
+		/*if (!nodeHasAllChildrens(currentIndex_))
+		* {
+		*		CreateAllChildrens(currentIndex_);
+		* }
+		* 
+		* if(!nodeHasAllChildrenInit(currentIndex_))
+		* {
+		*		ProcessOneChildren(currentIndex_, depth);
+		*		SetToRootNode();
+		* }
+		* auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(currentnode.firstChildIndex_, currentnode.numChildrens_);
+		* history_.push(bestChildrenIndex);
+		* selectedMove = BestNextMove(bestChildrenIndex);
+		* depth++;
+		*/
+		
+
 		ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDS;
 		auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(currentnode.firstChildIndex_, currentnode.numChildrens_);
 		currentTime = GET_ELAPSED_MILLISECONDS;
@@ -92,6 +109,17 @@ Move MCTSEngine::loop(std::uint8_t searchTime)
 	LOG_INFO("Decision Time : " + std::to_string(TimerMs));
 
 	return selectedMove;
+}
+
+void MCTSEngine::SetToRootNode() noexcept
+{
+
+	while (tree_[history_.top()].parentIndex_.has_value() == true)
+	{
+		history_.pop();
+	}
+	//Retourne normalement l'index 0
+	LOG_INFO("Return to Root Node, idxNode : " + std::to_string(history_.top()));
 }
 
 [[nodiscard]] std::uint16_t MCTSEngine::GetId(const Node& currentNode)

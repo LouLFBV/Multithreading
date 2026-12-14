@@ -80,7 +80,7 @@ private:
 		return true;
 	}
 
-	void SetToRootNode();
+	void SetToRootNode() noexcept;
 
 	[[nodiscard]] std::uint16_t GetId(const Node& currentNode);
 
