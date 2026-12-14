@@ -190,18 +190,6 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex)
 
 std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t depth)
 {
-	LOG_INFO("ENTER IN ExecutePlayout");
-	float startedWhile;
-	float startedP1;
-	float startedP2;
-	float currentWhile;
-	float currentP1;
-	float currentP2;
-	float timers;
-	
-	float started = GET_ELAPSED_MILLISECONDSF;
-	float current;
-
 	Node& node = tree_[nodeIndex];
 
 	auto moveToMake = [this](const std::vector<Move>& possibleMoves)
@@ -218,27 +206,16 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 
 	while (!game.IsGameOver() || depth != MAX_MOVE)
 	{
-		LOG_INFO("ENTER IN While ExecutePlayout");
-		startedWhile = GET_ELAPSED_MILLISECONDSF;
 		//P1
-		startedP1 = GET_ELAPSED_MILLISECONDSF;
 		game.MakeMove(moveToMake(possibleMove));
 		possibleMove.clear();
 		game.GetLegalsMoves(possibleMove);
-		currentP1 = GET_ELAPSED_MILLISECONDSF;
-		LOG_INFO("One Move P1 Time : " + std::to_string(currentP1 - startedP1));
 		//P2
-		startedP2 = GET_ELAPSED_MILLISECONDSF;
 		game.MakeMove(moveToMake(possibleMove));
 		possibleMove.clear();
 		game.GetLegalsMoves(possibleMove);
-		currentP2 = GET_ELAPSED_MILLISECONDSF;
-		LOG_INFO("One Move P2 Time : " + std::to_string(currentP2 - startedP2));
 
 		depth++;
-		currentWhile = GET_ELAPSED_MILLISECONDSF;
-		timers = currentWhile - startedWhile;
-		LOG_INFO("One Move Time : " + std::to_string(timers) + " nb Move : " + std::to_string(depth));
 	}
 
 	std::int16_t result;
@@ -254,10 +231,6 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 	{
 		result = -1;
 	}
-
-	current = GET_ELAPSED_MILLISECONDSF;
-	timers = current - started;
-	LOG_INFO("ExecutePlayout Time : " + std::to_string(timers));
 
 	return result;
 }
@@ -278,26 +251,27 @@ void MCTSEngine::ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8
 
 void MCTSEngine::ExecuteBackPropagation(std::uint16_t nodeIndex)
 {
-	LOG_INFO("ENTER IN ExecuteBackPropagation");
 	Node& child = tree_[nodeIndex];
 	std::uint16_t n;
 	std::int16_t w;
 	n = child.n_;
 	w = child.w_;
 
-	std::stack<std::uint16_t> copyHistory = history_;
+	std::stack<std::uint16_t> copyHistory(history_);
 	std::uint16_t currentIndex;
 
-	while (child.parentIndex_.has_value())
+
+	while (tree_[copyHistory.top()].parentIndex_.has_value())
 	{
-		copyHistory.pop();
 		currentIndex = copyHistory.top();
-		Node& parent = tree_[currentIndex];
+		Node& parent = tree_[tree_[currentIndex].parentIndex_.value()];
 
 		parent.n_ += n;
 		parent.w_ += w;
 		n = parent.n_;
 		w = parent.w_;
+
+		copyHistory.pop();
 	}
 }
 
@@ -339,6 +313,16 @@ std::pair<float, std::uint16_t> MCTSEngine::EvaluateAllUCT(std::uint16_t firstCh
 void MCTSEngine::ProcessOneChildren(std::uint16_t nodeIndex, std::uint8_t depth)
 {
 	LOG_INFO("ENTER IN PROCESSONECHILDREN");
+	
+	float current;
+	float timer;
+	float processPlayout;
+	float processInitilialize;
+	float processRandom;
+	float processBackPropagation;
+	float started = GET_ELAPSED_MILLISECONDSF;
+
+	processRandom = GET_ELAPSED_MILLISECONDSF;
 	std::vector<std::uint16_t> childNotInit;
 	childNotInit.reserve(tree_[nodeIndex].numChildrens_);
 
@@ -354,12 +338,26 @@ void MCTSEngine::ProcessOneChildren(std::uint16_t nodeIndex, std::uint8_t depth)
 	std::uniform_int_distribution<> dist(0, childNotInit.size() - 1);
 	std::uint16_t randomChildIdx = childNotInit[dist(gen_)];
 	Node& child = tree_[randomChildIdx];
+	current = GET_ELAPSED_MILLISECONDSF;
+	LOG_INFO("processRandom time : " + std::to_string(current - processRandom));
 
+	processInitilialize = GET_ELAPSED_MILLISECONDSF;
 	child.Initialize();
+	current = GET_ELAPSED_MILLISECONDSF;
+	LOG_INFO("Initialize time : " + std::to_string(current - processInitilialize));
 
 	child.n_ = 1;
+	processPlayout = GET_ELAPSED_MILLISECONDSF;
 	child.w_ = ExecutePlayout(randomChildIdx, depth);
+	current = GET_ELAPSED_MILLISECONDSF;
+	LOG_INFO("ExecutePlayout time : " + std::to_string(current - processPlayout));
 
+	processBackPropagation = GET_ELAPSED_MILLISECONDSF;
 	ExecuteBackPropagation(randomChildIdx);
+	current = GET_ELAPSED_MILLISECONDSF;
+	LOG_INFO("ExecuteBackPropagation time : " + std::to_string(current - processBackPropagation));
 
+	current = GET_ELAPSED_MILLISECONDSF;
+	timer = current - started;
+	LOG_INFO("ProcessOneChildren time : " + std::to_string(timer));
 }
