@@ -154,6 +154,11 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex) noexcept
 	std::uint64_t Timer;
 	while (!NodeHasAllChildrens(parentIndex))
 	{
+		if (nodeParent.possibleMoves_.empty())
+		{
+			LOG_ERROR("possibleMoves_ empty it's not possible idx :" + std::to_string(parentIndex));
+			throw;
+		}
 		started = GET_ELAPSED_MILLISECONDS;
 
 		std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
