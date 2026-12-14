@@ -238,7 +238,7 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 		depth++;
 		currentWhile = GET_ELAPSED_MILLISECONDSF;
 		timers = currentWhile - startedWhile;
-		//LOG_INFO("One Move Time : " + std::to_string(timers));
+		LOG_INFO("One Move Time : " + std::to_string(timers) + " nb Move : " + std::to_string(depth));
 	}
 
 	std::int16_t result;
