@@ -1,75 +1,52 @@
+#ifndef MCTSENGINE_H
+#define MCTSENGINE_H
 #pragma once
+
 #include <cstdint>
-#include <memory>
-#include <cmath>
 #include <vector>
-#include <stack>
+#include <memory>
+#include <thread>
+#include <atomic>
+#include <cmath>
+#include <random>
 
 #include "AI/MCTS/MCTSNode.h"
-//#include "Core/GameState.h"
+#include "Core/Game.h"
 
-
-class GameState;
 class MCTSEngine
 {
 private:
-	std::vector <std::unique_ptr<Node>> tree_;
-	std::stack<Node*> history_;
-	Node* currentNode_;
-	GameState* board_;
-	static constexpr float UCT_CONST = 0.5f; // 0.2f std::sqrt(2);
+	static constexpr float UCT_CONST = 1.414f;
+	static constexpr std::uint32_t NB_SIMULATIONS = 60000;
+	static constexpr std::uint8_t MAX_MOVE = 150;
+
+	Node* root_ = nullptr;
+	std::vector<std::unique_ptr<ThreadArena>> arenas_;
+	unsigned int numThreads_ = 4;
+
+	Game game_;
+
 public:
-	MCTSEngine(GameState* board)
-		:board_(board)
-	{ }
+	MCTSEngine();
 
-	[[nodiscard]] float average(uint16_t numberVisits, float sommResults)
-	{
-		return sommResults / static_cast<float>(numberVisits);
-	}
+	void Initialize(const Game& game);
 
-	[[nodiscard]] float uctSquare(uint16_t nParents, uint16_t numberVisits, float sommResults)
-	{
-		float resultAverage = average(numberVisits, sommResults);
-		return (resultAverage * resultAverage) + (UCT_CONST * UCT_CONST) * (std::log(nParents) / numberVisits);
-	}
+	Move MCTSSearch(std::uint32_t searchTime);
 
-	[[nodiscard]] float uctDefault(uint16_t nParents, uint16_t numberVisits, float sommResults)
-	{
-		return average(numberVisits, sommResults) + UCT_CONST * std::sqrtf(std::log(nParents) / numberVisits);
-	}
+private:
+	static std::mt19937& GetRng();
 
-	void selection()
-	{
+	void WorkerLoop(unsigned int threadId, std::uint32_t searchTime, std::stop_token stoken);
 
-	}
+	Node* Selection(Node* root, Game& localGame);
 
-	void expansion(Node* currentNode)
-	{
-		tree_.emplace_back(std::make_unique<Node>());
-	}
+	Node* Expansion(Node* leaf, Game& localGame, ThreadArena& arena);
 
-	void simulation();
+	std::uint8_t ExecutePlayout(Game& localGame);
 
-	void backPropagation();
+	void ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId);
 
-	void loop()
-	{
-		if (!nodeHasAllChildrens(currentNode_))
-		{
-			expansion(currentNode_);
-		}
-	}
-
-	[[nodiscard]] int8_t playout();
-
-	bool nodeHasAllChildrens(Node* nodeParent)
-	{
-		return nodeParent->childrens_.size() == nodeParent->possibleMoves_.size();
-	}
-
-	MCTSEngine() = default;
-	void Initialize(Game game) {};
-	Move MCTSSearch(std::uint8_t searchTime) { return Move(); } // Macro HAVE_EXPIRED du Logger à utiliser pour la boucle de recherche while
+	Move BestNextMove() const noexcept;
 };
 
+#endif // !MCTSENGINE_H

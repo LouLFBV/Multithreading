@@ -1,4 +1,3 @@
-// main.cpp
 #include "Communication/ProtocolParser.h"
 #include "Application/AIController.h"
 #include "Utils/Logger.h"
