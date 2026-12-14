@@ -174,12 +174,6 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex)
 	std::uint64_t Timer;
 	while (!NodeHasAllChildrens(parentIndex))
 	{
-		if (nodeParent.possibleMoves_.empty())
-		{
-			LOG_ERROR("possibleMoves_ empty it's not possible idx :" + std::to_string(parentIndex));
-			throw;
-		}
-
 		std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
 		tree_.emplace_back(nodeParent.game_, parentIndex, idChild, nodeParent.possibleMoves_.back());
 		nodeParent.numChildrens_ += 1;
@@ -203,18 +197,22 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 
 	Game game = node.game_;
 	std::vector<Move>possibleMove = node.possibleMoves_;
-
-	while (!game.IsGameOver() || depth != MAX_MOVE)
+	
+	while (!game.IsGameOver() && depth != MAX_MOVE)
 	{
+		LOG_INFO("PLayer 1 Won ? : " + std::to_string(game.HasPlayerWon(0)));
+		LOG_INFO("PLayer 2 Won ? : " + std::to_string(game.HasPlayerWon(1)));
+		LOG_INFO("nb moves play : " + std::to_string(depth));
 		//P1
+		game.GetLegalsMoves(possibleMove);
 		game.MakeMove(moveToMake(possibleMove));
 		possibleMove.clear();
-		game.GetLegalsMoves(possibleMove);
+		
 		//P2
+		game.GetLegalsMoves(possibleMove);
 		game.MakeMove(moveToMake(possibleMove));
 		possibleMove.clear();
-		game.GetLegalsMoves(possibleMove);
-
+		
 		depth++;
 	}
 
@@ -223,7 +221,7 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 	{
 		result = 0;
 	}
-	else if (node.game_.HasPlayerWon(node.player_))
+	else if (game.HasPlayerWon(node.player_))
 	{
 		result = 1;
 	}
@@ -231,7 +229,9 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 	{
 		result = -1;
 	}
-
+	LOG_INFO("RESULT PLAYOUT : " + std::to_string(result));
+	throw;
+	
 	return result;
 }
 
