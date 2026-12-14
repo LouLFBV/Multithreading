@@ -28,10 +28,10 @@ void MCTSEngine::Initialize(const Game& game)
 Move MCTSEngine::MCTSSearch(std::uint8_t searchTime)
 {
 	LOG_INFO("enter in MCTS SEARCH");
-	return loop(searchTime);
+	return Loop(searchTime);
 }
 
-Move MCTSEngine::loop(std::uint8_t searchTime)
+Move MCTSEngine::Loop(std::uint8_t searchTime)
 {
 	RESET_TIME;
 	std::uint64_t started = GET_ELAPSED_MILLISECONDS;
@@ -127,7 +127,8 @@ void MCTSEngine::SetToRootNode() noexcept
 	{
 		history_.pop();
 	}
-	//Retourne normalement l'index 0
+
+	//Return index 0
 	LOG_INFO("Return to Root Node, idxNode : " + std::to_string(history_.top()));
 }
 
@@ -138,7 +139,6 @@ void MCTSEngine::SetToRootNode() noexcept
 	{
 		LOG_ERROR("CurrentNode not found");
 		throw;
-		// Exception
 	}
 	return std::distance(tree_.begin(), it);
 }
@@ -149,37 +149,18 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex) noexcept
 	Node& nodeParent = tree_[parentIndex];
 	nodeParent.firstChildIndex_ = tree_.size();
 
-	std::vector<Move> possibleMoves = nodeParent.possibleMoves_;
-
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	
-
 	std::uint64_t started;
 	std::uint64_t currentTime;
 	std::uint64_t Timer;
-	while (!nodeHasAllChildrens(parentIndex))
+	while (!NodeHasAllChildrens(parentIndex))
 	{
 		started = GET_ELAPSED_MILLISECONDS;
-		std::uniform_int_distribution<> dist(0, possibleMoves.size() - 1);
-		std::uint8_t randomMove = dist(gen);
 
-		/*
-		* Pour créer un node on a besoin de game, de l'index du parent, son index courant, et de son Move
-		*/
-
-		Move currentMoveChild = possibleMoves[randomMove];
 		std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
-		Node& nodeChild = tree_.emplace_back(game_, parentIndex, idChild);
-		/*nodeChild.game_.MakeMove(currentMoveChild);
-		nodeChild.player_ = nodeChild.game_.GetCurrentPlayerId();
-		nodeChild.currentMove_ = currentMoveChild;
-		nodeChild.possibleMoves_ = std::move(nodeChild.game_.GetLegalsMoves());*/
-
+		tree_.emplace_back(game_, parentIndex, idChild, nodeParent.possibleMoves_.back());
 		nodeParent.numChildrens_ += 1;
 
-		possibleMoves.erase(std::next(possibleMoves.begin(), randomMove));
-
+		nodeParent.possibleMoves_.pop_back();
 		currentTime = GET_ELAPSED_MILLISECONDS;
 		Timer = currentTime - started;
 		LOG_INFO("Time for create 1 Node Child : " + std::to_string(Timer));
