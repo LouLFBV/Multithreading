@@ -190,19 +190,10 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 {
 	Node& node = tree_[nodeIndex];
 
-	std::random_device rd;
-	std::mt19937 gen(rd());
-
-	auto moveToMake = [&gen](const std::vector<Move>& possibleMoves)
+	auto moveToMake = [this](const std::vector<Move>& possibleMoves)
 		{
 			std::uniform_int_distribution<> dist(0, possibleMoves.size() - 1);
-			std::uint8_t randomMove = dist(gen);
-			/*auto it = std::find(possibleMoves.begin(), possibleMoves.end(), randomMove);
-			if (it == possibleMoves.end())
-			{
-				LOG_ERROR("randomMove not found");
-				throw;
-			}*/
+			std::uint8_t randomMove = dist(gen_);
 
 			return possibleMoves[randomMove];
 		};
@@ -211,7 +202,7 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 	Game game = node.game_;
 	std::vector<Move>possibleMove = node.possibleMoves_;
 
-	while (node.game_.IsGameOver() || depth != MAX_MOVE)
+	while (game.IsGameOver() || depth != MAX_MOVE)
 	{
 		//P1
 		game.MakeMove(moveToMake(possibleMove));
@@ -292,15 +283,16 @@ std::pair<float, std::uint16_t> MCTSEngine::EvaluateAllUCT(std::uint16_t firstCh
 	float bestUCT = 0.0f;
 	std::uint16_t bestIndex;
 	std::uint16_t parentId = tree_[firstChildrenIndex].parentIndex_.value();
-
 	float lnNparent = std::logf(tree_[parentId].n_);
+
 	Node& child = tree_[firstChildrenIndex];
+	std::uint16_t currentChildrenIndex;
 	for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
 	{
-		std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
+		currentChildrenIndex = firstChildrenIndex + childrenIndex;
 		child = tree_[currentChildrenIndex];
 
-		float uct = uctDefault(lnNparent, child.n_, child.w_);
+		float uct = UCTDefault(lnNparent, child.n_, child.w_);
 
 		if (uct > bestUCT)
 		{
