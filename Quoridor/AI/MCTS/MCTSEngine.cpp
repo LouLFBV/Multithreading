@@ -2,150 +2,120 @@
 
 #include <algorithm>
 #include <iterator>
-
+#include <limits>
 #include <optional>
 #include <string>
-
 
 #include "Utils/Logger.h"
 #include "Utils/Timer.h"
 
 void MCTSEngine::Initialize(const Game& game)
 {
-	LOG_INFO("enter in MCTS INITIALIZE");
 	game_ = game;
 	std::random_device rd;
-	gen_ = std::move(std::mt19937(rd()));
+	gen_ = std::mt19937(rd());
+
+	tree_.clear();
+	while (!history_.empty())
+	{
+		history_.pop();
+	}
 
 	tree_.reserve(NB_SIMULATIONS);
-	history_.push(
-		GetId(
-			tree_.emplace_back(game_, 0, game_.GetLegalsMoves())
-		)
-	);
+
+	std::vector<Move> rootMoves;
+	game_.GetCandidateMoves(rootMoves);
+	if (rootMoves.empty())
+	{
+		game_.GetLegalsMoves(rootMoves);
+	}
+
+	tree_.emplace_back(game_, 0, std::move(rootMoves));
+	history_.push(0);
 }
 
 Move MCTSEngine::MCTSSearch(std::uint8_t searchTime)
 {
-	LOG_INFO("enter in MCTS SEARCH");
 	return Loop(searchTime);
 }
 
 Move MCTSEngine::Loop(std::uint8_t searchTime)
 {
 	RESET_TIME;
-	std::uint64_t started = GET_ELAPSED_MILLISECONDS;
-	std::uint64_t currentTime;
-	std::uint64_t TimerMs;
-	std::uint64_t ProcessCreateALLChildrens;
-	std::uint64_t ProcessOneChildrenTime;
-	std::uint64_t ProcessEvaluateUCT;
+	const std::uint64_t started = GET_ELAPSED_MILLISECONDS;
 
-	Move selectedMove;
+	if (tree_.empty() || tree_[0].possibleMoves_.empty())
+	{
+		return Move{};
+	}
+	if (tree_[0].possibleMoves_.size() == 1)
+	{
+		return tree_[0].possibleMoves_[0];
+	}
+
 	std::uint8_t depth = 0;
-	while (HAVE_EXPIRED(searchTime) || tree_.size() < tree_.capacity())
+
+	// Marge de 140 nœuds pour éviter toute réallocation de tree_ pendant CreateAllChildrens
+	while (!HAVE_EXPIRED(searchTime) && (tree_.size() + 140) < NB_SIMULATIONS)
 	{
 		currentNodeIdx_ = history_.top();
-		//Node& currentnode = tree_[currentIndex_];
 
-		//if (!nodeHasAllChildrens(currentIndex_))
-		//{
-		//	ProcessCreateALLChildrens = GET_ELAPSED_MILLISECONDS;
-		//	CreateAllChildrens(currentIndex_);
-		//	currentTime = GET_ELAPSED_MILLISECONDS;
-
-		//	ProcessCreateALLChildrens = currentTime - ProcessCreateALLChildrens;
-		//	LOG_INFO("ProcessCreateALLChildrens Time : " + std::to_string(ProcessCreateALLChildrens));
-
-
-		//	ProcessALLPlayouts = GET_ELAPSED_MILLISECONDS;
-		//	ExecuteAllPlayouts(currentnode.firstChildIndex_, currentnode.numChildrens_, depth);
-		//	currentTime = GET_ELAPSED_MILLISECONDS;
-		//	ProcessALLPlayouts = currentTime - ProcessALLPlayouts;
-		//	LOG_INFO("ProcessALLPlayouts Time : " + std::to_string(ProcessALLPlayouts));
-
-
-		//	//frees the memory allocated for possibleMoves (its capacity and size are now 0; the vector is now only 32 bytes)
-		//	currentnode.ClearPossibleMoves();
-
-		//	ProcessAllBackPropagation = GET_ELAPSED_MILLISECONDS;
-		//	ExecuteAllBackPropagation(currentnode.firstChildIndex_, currentnode.numChildrens_);
-		//	currentTime = GET_ELAPSED_MILLISECONDS;
-		//	ProcessAllBackPropagation = currentTime - ProcessAllBackPropagation;
-		//	LOG_INFO("ProcessAllBackPropagation Time : " + std::to_string(ProcessAllBackPropagation));
-
-		//}
+		// Si on atteint un état terminal dans l'arbre, on rétropropague directement
+		if (tree_[currentNodeIdx_].game_.IsGameOver())
+		{
+			tree_[currentNodeIdx_].n_ += 1;
+			tree_[currentNodeIdx_].w_ += tree_[currentNodeIdx_].game_.HasPlayerWon(tree_[currentNodeIdx_].player_) ? 1 : -1;
+			ExecuteBackPropagation(currentNodeIdx_);
+			SetToRootNode();
+			depth = 0;
+			continue;
+		}
 
 		if (!NodeHasAllChildrens(currentNodeIdx_))
 		{
-			ProcessCreateALLChildrens = GET_ELAPSED_MILLISECONDS;
 			CreateAllChildrens(currentNodeIdx_);
-			currentTime = GET_ELAPSED_MILLISECONDS;
-
-			ProcessCreateALLChildrens = currentTime - ProcessCreateALLChildrens;
-			LOG_INFO("ProcessCreateALLChildrens Time : " + std::to_string(ProcessCreateALLChildrens));
 		}
-		
-		if(!NodeHasAllChildrenInit(currentNodeIdx_))
-		{
-			ProcessOneChildrenTime = GET_ELAPSED_MILLISECONDS;
-			ProcessOneChildren(currentNodeIdx_, depth);
-			currentTime = GET_ELAPSED_MILLISECONDS;
 
-			ProcessOneChildrenTime = currentTime - ProcessOneChildrenTime;
-			LOG_INFO("ProcessOneChildren Time : " + std::to_string(ProcessOneChildrenTime));
+		if (!NodeHasAllChildrenInit(currentNodeIdx_))
+		{
+			ProcessOneChildren(currentNodeIdx_, depth);
 			SetToRootNode();
-			currentNodeIdx_ = history_.top();
+			depth = 0;
 		}
 		else
 		{
 			tree_[currentNodeIdx_].ClearPossibleMoves();
 
-			ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDS;
-			auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(tree_[currentNodeIdx_].firstChildIndex_, tree_[currentNodeIdx_].numChildrens_);
-			currentTime = GET_ELAPSED_MILLISECONDS;
+			if (tree_[currentNodeIdx_].numChildrens_ == 0)
+			{
+				SetToRootNode();
+				depth = 0;
+				continue;
+			}
 
-			ProcessEvaluateUCT = currentTime - ProcessEvaluateUCT;
-			LOG_INFO("ProcessEvaluateUCT Time : " + std::to_string(ProcessEvaluateUCT));
+			auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(
+				tree_[currentNodeIdx_].firstChildIndex_,
+				tree_[currentNodeIdx_].numChildrens_
+			);
 
 			history_.push(bestChildrenIndex);
-			selectedMove = BestNextMove(bestChildrenIndex);
-			depth++;
+			++depth;
 		}
-		
-		
-		
-
-		/*ProcessEvaluateUCT = GET_ELAPSED_MILLISECONDS;
-		auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(currentnode.firstChildIndex_, currentnode.numChildrens_);
-		currentTime = GET_ELAPSED_MILLISECONDS;
-		ProcessEvaluateUCT = currentTime - ProcessEvaluateUCT;
-		LOG_INFO("ProcessEvaluateUCT Time : " + std::to_string(ProcessEvaluateUCT));
-
-
-		history_.push(bestChildrenIndex);
-
-		selectedMove = BestNextMove(bestChildrenIndex);
-		depth++;*/
 	}
 
-	currentTime = GET_ELAPSED_MILLISECONDS;
-	TimerMs = currentTime - started;
-	LOG_INFO("Decision Time : " + std::to_string(TimerMs));
+	const Move selectedMove = BestNextMove(0);
+	const std::uint64_t timerMs = GET_ELAPSED_MILLISECONDS - started;
+	LOG_INFO("Decision Time : " + std::to_string(timerMs) + " ms | Root visits : " + std::to_string(tree_[0].n_));
 
 	return selectedMove;
 }
 
 void MCTSEngine::SetToRootNode() noexcept
 {
-
-	while (tree_[history_.top()].parentIndex_.has_value() == true)
+	while (!history_.empty() && tree_[history_.top()].parentIndex_.has_value())
 	{
 		history_.pop();
 	}
-
-	//Return index 0
-	LOG_INFO("Return to Root Node, idxNode : " + std::to_string(history_.top()));
 }
 
 [[nodiscard]] std::uint16_t MCTSEngine::GetId(const Node& currentNode)
@@ -154,93 +124,87 @@ void MCTSEngine::SetToRootNode() noexcept
 	if (it == tree_.end())
 	{
 		LOG_ERROR("CurrentNode not found");
-		throw;
+		throw std::runtime_error("CurrentNode not found");
 	}
-	return std::distance(tree_.begin(), it);
+	return static_cast<std::uint16_t>(std::distance(tree_.begin(), it));
 }
 
 void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex)
 {
-	// first child Index because the id begin at 0 so endIndex = size
 	Node& nodeParent = tree_[parentIndex];
-	nodeParent.firstChildIndex_ = tree_.size();
+	nodeParent.firstChildIndex_ = static_cast<std::uint16_t>(tree_.size());
 
-	std::uint64_t started;
-	std::uint64_t currentTime;
-	std::uint64_t Timer;
 	while (!NodeHasAllChildrens(parentIndex))
 	{
 		if (nodeParent.possibleMoves_.empty())
 		{
-			LOG_ERROR("possibleMoves_ empty it's not possible idx :" + std::to_string(parentIndex));
-			throw;
+			LOG_ERROR("possibleMoves_ empty on idx : " + std::to_string(parentIndex));
+			break;
 		}
-		started = GET_ELAPSED_MILLISECONDS;
 
-		std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
+		const std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
 		tree_.emplace_back(nodeParent.game_, parentIndex, idChild, nodeParent.possibleMoves_.back());
 		nodeParent.numChildrens_ += 1;
-
 		nodeParent.possibleMoves_.pop_back();
-		currentTime = GET_ELAPSED_MILLISECONDS;
-		Timer = currentTime - started;
-		LOG_INFO("Time for create 1 Node Child : " + std::to_string(Timer));
 	}
 }
 
 std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t depth)
 {
-	Node& node = tree_[nodeIndex];
-
-	auto moveToMake = [this](const std::vector<Move>& possibleMoves)
-		{
-			std::uniform_int_distribution<> dist(0, possibleMoves.size() - 1);
-			std::uint8_t randomMove = dist(gen_);
-
-			return possibleMoves[randomMove];
-		};
-
-
+	const Node& node = tree_[nodeIndex];
 	Game game = node.game_;
-	std::vector<Move>possibleMove = node.possibleMoves_;
 
-	while (game.IsGameOver() || depth != MAX_MOVE)
+	std::vector<Move> possibleMoves;
+	possibleMoves.reserve(32);
+
+	while (!game.IsGameOver() && depth < MAX_MOVE)
 	{
-		//P1
-		game.MakeMove(moveToMake(possibleMove));
-		game.GetLegalsMoves(possibleMove);
-		//P2
-		game.MakeMove(moveToMake(possibleMove));
-		game.GetLegalsMoves(possibleMove);
+		game.GetCandidateMoves(possibleMoves);
+		if (possibleMoves.empty())
+		{
+			game.GetLegalsMoves(possibleMoves);
+		}
+		if (possibleMoves.empty())
+		{
+			break;
+		}
 
-		depth++;
+		// 60 % du temps : jouer possibleMoves[0] (le coup de pion du plus court chemin)
+		std::size_t chosenIdx = 0;
+		if (possibleMoves.size() > 1 && std::uniform_int_distribution<int>(0, 99)(gen_) >= 60)
+		{
+			chosenIdx = std::uniform_int_distribution<std::size_t>(1, possibleMoves.size() - 1)(gen_);
+		}
+
+		game.MakeMove(possibleMoves[chosenIdx]);
+		++depth;
 	}
 
-	std::int16_t result;
-	if (depth == MAX_MOVE)
+	if (game.HasPlayerWon(node.player_))
 	{
-		result = 0;
+		return 1;
 	}
-	else if (node.game_.HasPlayerWon(node.player_))
+	if (game.HasPlayerWon(1 - node.player_))
 	{
-		result = 1;
-	}
-	else
-	{
-		result = -1;
+		return -1;
 	}
 
-	return result;
+	// Coupure à MAX_MOVE : avantage à celui qui est le plus proche du but
+	const PathAnalysis myPath = game.AnalyzePlayerPath(node.player_);
+	const PathAnalysis oppPath = game.AnalyzePlayerPath(1 - node.player_);
+	if (myPath.distance != oppPath.distance)
+	{
+		return (myPath.distance < oppPath.distance) ? 1 : -1;
+	}
+	return 0;
 }
 
 void MCTSEngine::ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens, std::uint8_t depth)
 {
-	Node& child = tree_[firstChildrenIndex];
-	for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
+	for (std::uint16_t i = 0; i < numChildrens; ++i)
 	{
-		child = tree_[firstChildrenIndex + childrenIndex];
-		std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
-
+		const std::uint16_t currentChildrenIndex = firstChildrenIndex + i;
+		Node& child = tree_[currentChildrenIndex];
 
 		child.n_ = 1;
 		child.w_ = ExecutePlayout(currentChildrenIndex, depth);
@@ -249,53 +213,41 @@ void MCTSEngine::ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8
 
 void MCTSEngine::ExecuteBackPropagation(std::uint16_t nodeIndex)
 {
-	Node& child = tree_[nodeIndex];
-	std::uint16_t n;
-	std::int16_t w;
-	n = child.n_;
-	w = child.w_;
+	const std::uint8_t leafPlayer = tree_[nodeIndex].player_;
+	const std::int16_t leafResult = tree_[nodeIndex].w_;
 
-	std::stack<std::uint16_t> copyHistory = history_;
-	std::uint16_t currentIndex;
-
-	while (child.parentIndex_.has_value())
+	std::optional<std::uint16_t> currentIndex = tree_[nodeIndex].parentIndex_;
+	while (currentIndex.has_value())
 	{
-		copyHistory.pop();
-		currentIndex = copyHistory.top();
-		Node& parent = tree_[currentIndex];
-
-		parent.n_ += n;
-		parent.w_ += w;
-		n = parent.n_;
-		w = parent.w_;
+		Node& ancestor = tree_[*currentIndex];
+		ancestor.n_ += 1;
+		ancestor.w_ += (ancestor.player_ == leafPlayer) ? leafResult : -leafResult;
+		currentIndex = ancestor.parentIndex_;
 	}
 }
 
 void MCTSEngine::ExecuteAllBackPropagation(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens)
 {
-	for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
+	for (std::uint16_t i = 0; i < numChildrens; ++i)
 	{
-		std::uint16_t currentChildrenIndex = firstChildrenIndex + childrenIndex;
-		ExecuteBackPropagation(currentChildrenIndex);
+		ExecuteBackPropagation(firstChildrenIndex + i);
 	}
 }
 
 std::pair<float, std::uint16_t> MCTSEngine::EvaluateAllUCT(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens)
 {
-	float bestUCT = 0.0f;
-	std::uint16_t bestIndex;
-	std::uint16_t parentId = tree_[firstChildrenIndex].parentIndex_.value();
-	float lnNparent = std::logf(tree_[parentId].n_);
+	float bestUCT = std::numeric_limits<float>::lowest();
+	std::uint16_t bestIndex = firstChildrenIndex;
 
-	Node& child = tree_[firstChildrenIndex];
-	std::uint16_t currentChildrenIndex;
-	for (std::uint16_t childrenIndex = 0; childrenIndex < numChildrens; ++childrenIndex)
+	const std::uint16_t parentId = tree_[firstChildrenIndex].parentIndex_.value();
+	const float lnNparent = std::logf(static_cast<float>(std::max<std::uint16_t>(1, tree_[parentId].n_)));
+
+	for (std::uint16_t i = 0; i < numChildrens; ++i)
 	{
-		currentChildrenIndex = firstChildrenIndex + childrenIndex;
-		child = tree_[currentChildrenIndex];
+		const std::uint16_t currentChildrenIndex = firstChildrenIndex + i;
+		const Node& child = tree_[currentChildrenIndex];
 
-		float uct = UCTDefault(lnNparent, child.n_, child.w_);
-
+		const float uct = UCTDefault(lnNparent, child.n_, child.w_);
 		if (uct > bestUCT)
 		{
 			bestUCT = uct;
@@ -303,7 +255,7 @@ std::pair<float, std::uint16_t> MCTSEngine::EvaluateAllUCT(std::uint16_t firstCh
 		}
 	}
 
-	return std::make_pair(bestUCT, bestIndex);
+	return { bestUCT, bestIndex };
 }
 
 void MCTSEngine::ProcessOneChildren(std::uint16_t nodeIndex, std::uint8_t depth)
@@ -313,22 +265,49 @@ void MCTSEngine::ProcessOneChildren(std::uint16_t nodeIndex, std::uint8_t depth)
 
 	for (std::uint16_t childIdx = 0; childIdx < tree_[nodeIndex].numChildrens_; ++childIdx)
 	{
-		std::uint16_t currentChildIdx = tree_[nodeIndex].firstChildIndex_ + childIdx;
+		const std::uint16_t currentChildIdx = tree_[nodeIndex].firstChildIndex_ + childIdx;
 		if (!tree_[currentChildIdx].isInitialize_)
 		{
 			childNotInit.push_back(currentChildIdx);
 		}
 	}
 
-	std::uniform_int_distribution<> dist(0, childNotInit.size() - 1);
-	std::uint16_t randomChildIdx = childNotInit[dist(gen_)];
+	if (childNotInit.empty())
+	{
+		return;
+	}
+
+	std::uniform_int_distribution<std::size_t> dist(0, childNotInit.size() - 1);
+	const std::uint16_t randomChildIdx = childNotInit[dist(gen_)];
 	Node& child = tree_[randomChildIdx];
 
 	child.Initialize();
-
 	child.n_ = 1;
 	child.w_ = ExecutePlayout(randomChildIdx, depth);
 
 	ExecuteBackPropagation(randomChildIdx);
+}
 
+Move MCTSEngine::BestNextMove(std::uint16_t rootIdx) const noexcept
+{
+	const Node& root = tree_[rootIdx];
+	if (root.numChildrens_ == 0)
+	{
+		return Move{};
+	}
+
+	std::uint16_t bestChildIdx = root.firstChildIndex_;
+	std::uint32_t bestVisits = 0;
+
+	for (std::uint16_t i = 0; i < root.numChildrens_; ++i)
+	{
+		const std::uint16_t childIdx = root.firstChildIndex_ + i;
+		if (tree_[childIdx].n_ > bestVisits)
+		{
+			bestVisits = tree_[childIdx].n_;
+			bestChildIdx = childIdx;
+		}
+	}
+
+	return tree_[bestChildIdx].currentMove_;
 }

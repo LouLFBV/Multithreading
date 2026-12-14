@@ -58,10 +58,7 @@ private:
 	
 	Move Loop(std::uint8_t searchTime);
 
-	inline Move BestNextMove(std::uint16_t bestChildrenIndex) noexcept
-	{
-		return tree_[bestChildrenIndex].currentMove_;
-	}
+	Move BestNextMove(std::uint16_t bestChildrenIndex) const noexcept;
 
 	inline bool NodeHasAllChildrens(std::uint16_t nodeIndex) const noexcept
 	{
