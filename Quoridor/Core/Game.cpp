@@ -106,6 +106,7 @@ std::vector<Move> Game::GetLegalsMoves()
 
 void Game::GetLegalsMoves(std::vector<Move>& moves)
 {
+	moves.clear();
 	GetLegalsPawnMoves(moves);
 	GetLegalsWallsMoves(moves);
 }
@@ -121,13 +122,35 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 	const PathAnalysis oppPath = AnalyzePlayerPath(oppId);
 
 	GetLegalsPawnMoves(moves);
-	for (std::uint8_t i = 0; i < moves.size(); ++i)
+	if (moves.size() > 1)
 	{
-		const std::uint8_t destinationIndex = moves[i].GetPosition();
-		if (destinationIndex == myPath.nextStep)
+		std::array<int, 5> pawnDist{};
+		for (std::size_t i = 0; i < moves.size(); ++i)
 		{
-			std::swap(moves[0], moves[i]);
-			break;
+			Game copy = *this;
+			copy.m_players[myId].SetPosition(moves[i].GetPosition());
+			pawnDist[i] = copy.AnalyzePlayerPath(myId).distance;
+		}
+
+		// Place le coup de pion qui réduit le plus la distance en moves[0]
+		for (std::size_t i = 0; i < moves.size() - 1; ++i)
+		{
+			std::size_t best = i;
+			for (std::size_t j = i + 1; j < moves.size(); ++j)
+			{
+				if (pawnDist[j] < pawnDist[best]) best = j;
+			}
+			if (best != i)
+			{
+				std::swap(moves[i], moves[best]);
+				std::swap(pawnDist[i], pawnDist[best]);
+			}
+		}
+
+		// Élimine les coups de pion qui reculent (distance strictement supérieure à la position actuelle)
+		while (moves.size() > 1 && pawnDist[moves.size() - 1] > static_cast<int>(myPath.distance))
+		{
+			moves.pop_back();
 		}
 	}
 	
@@ -154,7 +177,7 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
 				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
 
-				if (oppGain > myGain)
+				if (oppGain >=2 && myGain <= 0)
 				{
 					moves.emplace_back(EMoveType::HorizontalWall, x, y);
 				}
@@ -172,7 +195,7 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
 				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
 
-				if (oppGain > myGain)
+				if (oppGain >=2 && myGain <= 0)
 				{
 					moves.emplace_back(EMoveType::VerticalWall, x, y);
 				}
@@ -240,10 +263,19 @@ PathAnalysis Game::AnalyzePlayerPath(std::uint8_t playerIndex) const noexcept
 
 	std::uint8_t goalPosition = 255;
 
+	static constexpr std::array<DirOffset, 4> dirsP0 = { {
+		{ EDirection::Down, 9 },{ EDirection::Left, -1 },{ EDirection::Right, 1 },{ EDirection::Top, -9 }
+	} };
+	static constexpr std::array<DirOffset, 4> dirsP1 = { {
+		{ EDirection::Top, -9 },{ EDirection::Left, -1 },{ EDirection::Right, 1 },{ EDirection::Down, 9 }
+	} };
+
 	while (head < tail && goalPosition == 255)
 	{
 		const std::uint8_t current = queue[head++];
-		for (const auto& [direction, offset] : m_directions)
+		const auto& directions = (playerIndex == 0) ? dirsP0 : dirsP1;
+
+		for (const auto& [direction, offset] : directions)
 		{
 			if (IsBlocked(current, direction))
 			{

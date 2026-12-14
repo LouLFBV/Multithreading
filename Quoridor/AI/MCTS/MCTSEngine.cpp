@@ -1,4 +1,4 @@
-#include "AI/MCTS/MCTSEngine.h"
+Ôªø#include "AI/MCTS/MCTSEngine.h"
 
 #include <algorithm>
 #include <iterator>
@@ -55,12 +55,12 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 
 	std::uint8_t depth = 0;
 
-	// Marge de 140 núuds pour Èviter toute rÈallocation de tree_ pendant CreateAllChildrens
+	// Marge de 140 n≈ìuds pour √©viter toute r√©allocation de tree_ pendant CreateAllChildrens
 	while (!HAVE_EXPIRED(searchTime) && (tree_.size() + 140) < NB_SIMULATIONS)
 	{
 		currentNodeIdx_ = history_.top();
 
-		// Si on atteint un Ètat terminal dans l'arbre, on rÈtropropague directement
+		// Si on atteint un √©tat terminal dans l'arbre, on r√©tropropague directement
 		if (tree_[currentNodeIdx_].game_.IsGameOver())
 		{
 			tree_[currentNodeIdx_].n_ += 1;
@@ -179,24 +179,20 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 		game.MakeMove(possibleMoves[chosenIdx]);
 		++depth;
 	}
+	
+	if (game_.HasPlayerWon(0)) return 1.0f;
+	if (game_.HasPlayerWon(1)) return 0.0f;
 
-	if (game.HasPlayerWon(node.player_))
-	{
-		return 1;
-	}
-	if (game.HasPlayerWon(1 - node.player_))
-	{
-		return -1;
-	}
+	const PathAnalysis p0 = game_.AnalyzePlayerPath(0);
+	const PathAnalysis p1 = game_.AnalyzePlayerPath(1);
+	const std::uint8_t turnPlayer = game_.GetCurrentPlayerId();
 
-	// Coupure ‡ MAX_MOVE : avantage ‡ celui qui est le plus proche du but
-	const PathAnalysis myPath = game.AnalyzePlayerPath(node.player_);
-	const PathAnalysis oppPath = game.AnalyzePlayerPath(1 - node.player_);
-	if (myPath.distance != oppPath.distance)
-	{
-		return (myPath.distance < oppPath.distance) ? 1 : -1;
-	}
-	return 0;
+	// Score continu : r√©compense chaque pas d'avance ET la conservation des murs
+	const float adv0 = static_cast<float>(p1.distance) - static_cast<float>(p0.distance)
+		+ (turnPlayer == 0 ? 0.5f : -0.5f)
+		+ 0.4f * (static_cast<float>(game_.GetWallsLeft(0)) - static_cast<float>(game_.GetWallsLeft(1)));
+
+	return 1.0f / (1.0f + std::exp(-0.5f * adv0));
 }
 
 void MCTSEngine::ExecuteAllPlayouts(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens, std::uint8_t depth)

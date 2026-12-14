@@ -156,7 +156,6 @@ private:
 		{EDirection::Top, -9}
 	} };
 
-
 	std::array<Cell, 2> m_players{ { { 4, 0 },{ 4, 8 } } }; // peut être un uint8_t _pawn[2]
 
 	std::array<std::uint8_t, 2> m_wallsLeft{ 10, 10 }; // peut être un uint8_t _pawn[2]
