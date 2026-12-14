@@ -3,7 +3,13 @@
 #include "Utils/Logger.h"
 
 Game::Game() : m_players(( 4, 0 ),( 4,8 )), m_currentPlayerId(0), m_hWallsPosition(0), m_vWallsPosition(0), m_wallsLeft(10, 10)
-{}
+{
+	LOG_INFO(std::to_string(m_players.size()));
+	LOG_INFO("POS PLAYER 1 : " + std::to_string(m_players[0].GetIndexPosition()));
+	LOG_INFO("POS PLAYER 2 : " + std::to_string(m_players[1].GetIndexPosition()));
+	LOG_INFO("ctor cell P1: " + std::to_string(static_cast<std::uint8_t>(0 * 9 + 4)));
+	LOG_INFO("ctor cell P2: " + std::to_string(static_cast<std::uint8_t>(8 * 9 + 4)));
+}
 
 bool Game::IsValidWall(Move moveWall) noexcept
 {
@@ -94,9 +100,12 @@ void Game::ResetGame() noexcept
 
 bool Game::MakeMove(Move newMove) noexcept
 {
+	
 	if (newMove.GetMoveType() == EMoveType::MovePawn)
 	{
+		LOG_INFO("JE SET LA POSITION DU PLAYERRRRRRRRRRR");
 		m_players[m_currentPlayerId].SetPosition(newMove.GetPosition());
+		
 	}
 	else
 	{
@@ -213,11 +222,11 @@ bool Game::HasPlayerWon(std::uint8_t playerId) const noexcept
 {
 	if (playerId == 0)
 	{
-		return m_players[0].GetY() == 0; 
+		return m_players[0].GetY() == 8; 
 	}
 	else
 	{
-		return m_players[1].GetY() == 8; 
+		return m_players[1].GetY() == 0; 
 	}
 }
 
