@@ -83,7 +83,7 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 			currentTime = GET_ELAPSED_MILLISECONDS;
 
 			ProcessCreateALLChildrens = currentTime - ProcessCreateALLChildrens;
-			LOG_INFO("ProcessCreateALLChildrens Time : " + std::to_string(ProcessCreateALLChildrens));
+			LOG_INFO("ProcessCreateALLChildrens Time : " + std::to_string(ProcessCreateALLChildrens) + " Childrens :" + std::to_string(tree_[currentNodeIdx_].numChildrens_));
 		}
 		
 		if(!NodeHasAllChildrenInit(currentNodeIdx_))
@@ -138,7 +138,6 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 
 void MCTSEngine::SetToRootNode() noexcept
 {
-
 	while (tree_[history_.top()].parentIndex_.has_value() == true)
 	{
 		history_.pop();
@@ -175,16 +174,12 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex)
 			LOG_ERROR("possibleMoves_ empty it's not possible idx :" + std::to_string(parentIndex));
 			throw;
 		}
-		started = GET_ELAPSED_MILLISECONDS;
 
 		std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
 		tree_.emplace_back(nodeParent.game_, parentIndex, idChild, nodeParent.possibleMoves_.back());
 		nodeParent.numChildrens_ += 1;
 
 		nodeParent.possibleMoves_.pop_back();
-		currentTime = GET_ELAPSED_MILLISECONDS;
-		Timer = currentTime - started;
-		LOG_INFO("Time for create 1 Node Child : " + std::to_string(Timer));
 	}
 }
 
