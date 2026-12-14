@@ -37,7 +37,7 @@ public:
 	Move MCTSSearch(std::uint8_t searchTime);
 
 private:
-	[[nodiscard]] inline float average(std::uint16_t numberVisits, std::int16_t sommResults)
+	[[nodiscard]] inline float Average(std::uint16_t numberVisits, std::int16_t sommResults)
 	{
 		return sommResults / numberVisits;
 	}
@@ -49,23 +49,38 @@ private:
 		return (resultAverage * resultAverage) + (UCT_CONST * UCT_CONST) * (lnParent / numberVisits);
 	}*/
 
-	[[nodiscard]] inline float uctDefault(float lnParent, std::uint16_t numberVisits, std::int16_t sommResults)
+	[[nodiscard]] inline float UCTDefault(float lnParent, std::uint16_t numberVisits, std::int16_t sommResults)
 	{
-		return average(numberVisits, sommResults) + UCT_CONST * std::sqrtf(lnParent / numberVisits);
+		return Average(numberVisits, sommResults) + UCT_CONST * std::sqrtf(lnParent / numberVisits);
 	}
 
 	
-	Move loop(std::uint8_t searchTime);
+	Move Loop(std::uint8_t searchTime);
 
 	inline Move BestNextMove(std::uint16_t bestChildrenIndex) noexcept
 	{
 		return tree_[bestChildrenIndex].currentMove_;
 	}
 
-	inline bool nodeHasAllChildrens(std::uint16_t nodeIndex) const noexcept
+	inline bool NodeHasAllChildrens(std::uint16_t nodeIndex) const noexcept
 	{
 		return tree_[nodeIndex].numChildrens_ == tree_[nodeIndex].possibleMoves_.size();
 	}
+
+	inline bool NodeHasAllChildrenInit(std::uint16_t nodeIndex) const noexcept
+	{
+		for (std::uint16_t childrenIndex = 0; childrenIndex < tree_[nodeIndex].numChildrens_; ++childrenIndex)
+		{
+			std::uint16_t currentChildrenIndex = tree_[nodeIndex].firstChildIndex_ + childrenIndex;
+			if (!tree_[currentChildrenIndex].isInitialize_)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	void SetToRootNode();
 
 	[[nodiscard]] std::uint16_t GetId(const Node& currentNode);
 

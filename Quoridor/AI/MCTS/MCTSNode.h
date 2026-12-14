@@ -24,12 +24,14 @@ struct Node //min : 53 octets max : 319 octets
 	std::uint8_t player_{};
 	Game game_;
 	std::uint16_t currentId_;
+	bool isInitialize_ = false;
 
 	//root Node
 	Node(const Game game,std::uint16_t currentId, std::vector<Move>&& possibleMoves )
 		: game_(game)
 		, currentId_(currentId)
 		, possibleMoves_(std::move(possibleMoves))
+		, isInitialize_(true)
 	{
 	};
 
