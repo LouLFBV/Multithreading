@@ -49,8 +49,21 @@ struct Node //min : 53 octets max : 319 octets
 	inline void Initialize() noexcept
 	{
 		LOG_INFO("ENTER IN Initialize");
-		game_.MakeMove(currentMove_);
+		LOG_INFO("player : " + std::to_string(game_.GetCurrentPlayerId()));
+
 		player_ = game_.GetCurrentPlayerId();
+		game_.MakeMove(currentMove_);
+
+		if (currentMove_.GetMoveType() == EMoveType::MovePawn)
+		{
+			LOG_INFO("Move Player : " + std::to_string(player_));
+		}
+		else
+		{
+			LOG_INFO("Place Wall");
+		}
+		
+
 		game_.GetLegalsMoves(possibleMoves_);
 		isInitialize_ = true;
 	}
