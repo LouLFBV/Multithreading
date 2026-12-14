@@ -100,6 +100,8 @@ private:
 	
 	std::pair<float, std::uint16_t> EvaluateAllUCT(std::uint16_t firstChildrenIndex, std::uint8_t numChildrens);
 
+	void ProcessOneChildren(std::uint16_t nodeIndex, std::uint8_t depth);
+
 	
 };
 

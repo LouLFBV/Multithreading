@@ -83,8 +83,14 @@ Move MCTSEngine::loop(std::uint8_t searchTime)
 		* {
 		*		ProcessOneChildren(currentIndex_, depth);
 		*		SetToRootNode();
+		*		currentIndex = history_.top();
 		* }
-		* auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(currentnode.firstChildIndex_, currentnode.numChildrens_);
+		* else
+		* {
+		*	tree_[currentIndex].ClearPossibleMoves();
+		* }
+		* 
+		* auto [bestUCT, bestChildrenIndex] = EvaluateAllUCT(tree_[currentIndex].firstChildIndex_, tree_[currentIndex].numChildrens_);
 		* history_.push(bestChildrenIndex);
 		* selectedMove = BestNextMove(bestChildrenIndex);
 		* depth++;
@@ -155,13 +161,17 @@ void MCTSEngine::CreateAllChildrens(std::uint16_t parentIndex) noexcept
 		std::uniform_int_distribution<> dist(0, possibleMoves.size() - 1);
 		std::uint8_t randomMove = dist(gen);
 
+		/*
+		* Pour créer un node on a besoin de game, de l'index du parent, son index courant, et de son Move
+		*/
+
 		Move currentMoveChild = possibleMoves[randomMove];
 		std::uint16_t idChild = nodeParent.firstChildIndex_ + nodeParent.numChildrens_;
 		Node& nodeChild = tree_.emplace_back(game_, parentIndex, idChild);
-		nodeChild.game_.MakeMove(currentMoveChild);
+		/*nodeChild.game_.MakeMove(currentMoveChild);
 		nodeChild.player_ = nodeChild.game_.GetCurrentPlayerId();
 		nodeChild.currentMove_ = currentMoveChild;
-		nodeChild.possibleMoves_ = std::move(nodeChild.game_.GetLegalsMoves());
+		nodeChild.possibleMoves_ = std::move(nodeChild.game_.GetLegalsMoves());*/
 
 		nodeParent.numChildrens_ += 1;
 
@@ -297,4 +307,34 @@ std::pair<float, std::uint16_t> MCTSEngine::EvaluateAllUCT(std::uint16_t firstCh
 	}
 
 	return std::make_pair(bestUCT, bestIndex);
+}
+
+void MCTSEngine::ProcessOneChildren(std::uint16_t nodeIndex, std::uint8_t depth)
+{
+	std::random_device rd;
+	std::mt19937 gen(rd());
+
+	std::vector<std::uint16_t> childNotInit;
+	childNotInit.reserve(tree_[nodeIndex].numChildrens_);
+
+	for (std::uint16_t childIdx = 0; childIdx < tree_[nodeIndex].numChildrens_; ++childIdx)
+	{
+		std::uint16_t currentChildIdx = tree_[nodeIndex].firstChildIndex_ + childIdx;
+		if (!tree_[currentChildIdx].isInitialize_)
+		{
+			childNotInit.push_back(currentChildIdx);
+		}
+	}
+
+	std::uniform_int_distribution<> dist(0, childNotInit.size() - 1);
+	std::uint16_t randomChildIdx = childNotInit[dist(gen)];
+	Node& child = tree_[randomChildIdx];
+
+	child.Initialize();
+
+	child.n_ = 1;
+	child.w_ = ExecutePlayout(randomChildIdx, depth);
+
+	ExecuteBackPropagation(randomChildIdx);
+
 }
