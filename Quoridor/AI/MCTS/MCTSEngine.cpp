@@ -101,30 +101,38 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clo
 	std::vector<Move> pawnMoves;
 	pawnMoves.reserve(5);
 	auto& gen = GetRng();
-
 	std::uniform_int_distribution<int> actionDist(0, 99);
-	std::uniform_int_distribution<int> wallPosDist(0, 63);
-	std::uniform_int_distribution<int> wallTypeDist(0, 1);
 
 	while (!localGame.IsGameOver() && depth < MAX_MOVE)
 	{
-		// Vérifie le temps tous les 8 coups pour ne jamais dépasser le budget
 		if ((depth & 7) == 0 && std::chrono::steady_clock::now() >= deadline)
 		{
 			break;
 		}
 
+		const std::uint8_t me = localGame.GetCurrentPlayerId();
+		const std::uint8_t opp = 1 - me;
+		const int roll = actionDist(gen);
 		bool moved = false;
 
-		// 30 % du temps : tenter 1 mur aléatoire (2 BFS max au lieu de ~40)
-		if (localGame.PlayerCanUseWall(localGame.GetCurrentPlayerId()) && actionDist(gen) < 30)
+		if (roll < 80)
 		{
-			const std::uint8_t pos = static_cast<std::uint8_t>(wallPosDist(gen));
-			const EMoveType type = (wallTypeDist(gen) == 0) ? EMoveType::HorizontalWall : EMoveType::VerticalWall;
-			moved = localGame.MakeMove(Move{ type, static_cast<std::uint8_t>(pos % 8), static_cast<std::uint8_t>(pos / 8) });
+			// 1. Avancer sur le plus court chemin (1 BFS)
+			const PathAnalysis myPath = localGame.AnalyzePlayerPath(me);
+			if (myPath.nextStep != 255 && localGame.IsValidPawn(myPath.nextStep))
+			{
+				localGame.MakeMove(Move{ EMoveType::MovePawn, myPath.nextStep });
+				moved = true;
+			}
+		}
+		else if (roll < 95 && localGame.PlayerCanUseWall(me))
+		{
+			// 2. Tester 1 seul mur qui coupe réellement le chemin adverse (1 à 3 BFS)
+			const PathAnalysis oppPath = localGame.AnalyzePlayerPath(opp);
+			moved = localGame.TryPlayRandomCuttingWall(oppPath.cutH, oppPath.cutV, gen);
 		}
 
-		// 70 % du temps (ou si le mur tenté était illégal) : déplacer le pion (0 BFS)
+		// 3. Repli (5 % aléatoire, saut par-dessus l'adversaire, ou mur bloquant)
 		if (!moved)
 		{
 			pawnMoves.clear();
@@ -140,20 +148,18 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clo
 		++depth;
 	}
 
-	if (localGame.HasPlayerWon(0))
-		return 0;
-	if (localGame.HasPlayerWon(1))
-		return 1;
+	if (localGame.HasPlayerWon(0)) return 0;
+	if (localGame.HasPlayerWon(1)) return 1;
 
-	// Coupure par évaluation : avantage d'un demi-coup au joueur qui a le trait
+	// Coupure par évaluation : distance restante + avantage du trait + murs conservés
 	const PathAnalysis p0 = localGame.AnalyzePlayerPath(0);
 	const PathAnalysis p1 = localGame.AnalyzePlayerPath(1);
 	const std::uint8_t turnPlayer = localGame.GetCurrentPlayerId();
 
-	const int effDist0 = static_cast<int>(p0.distance) * 2 + (turnPlayer == 0 ? 0 : 1);
-	const int effDist1 = static_cast<int>(p1.distance) * 2 + (turnPlayer == 1 ? 0 : 1);
+	const int score0 = static_cast<int>(p0.distance) * 2 + (turnPlayer == 0 ? 0 : 1) - static_cast<int>(localGame.GetWallsLeft(0));
+	const int score1 = static_cast<int>(p1.distance) * 2 + (turnPlayer == 1 ? 0 : 1) - static_cast<int>(localGame.GetWallsLeft(1));
 
-	return (effDist0 < effDist1) ? 0 : 1;
+	return (score0 < score1) ? 0 : 1;
 }
 
 Node* MCTSEngine::Selection(Node* root, Game& localGame)

@@ -181,6 +181,41 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 	}
 }
 
+bool Game::TryPlayRandomCuttingWall(std::uint64_t cutH, std::uint64_t cutV, std::mt19937& range) noexcept
+{
+	if (!PlayerCanUseWall(m_currentPlayerId) || (cutH == 0 && cutV == 0))
+	{
+		return false;
+	}
+
+	std::array<Move, 64> candidates{};
+	std::uint8_t count = 0;
+
+	for (std::uint8_t position = 0; position < 64; ++position)
+	{
+		std::uint64_t mask = (1ULL << position);
+		std::uint8_t x = position % 8;
+		std::uint8_t y = position / 8;
+
+		if ((cutH & mask) != 0 && CanPlaceHWall(position))
+		{
+			candidates[count++] = Move{ EMoveType::HorizontalWall, x, y };
+		}
+		if ((cutV & mask) != 0 && CanPlaceVWall(position))
+		{
+			candidates[count++] = Move{ EMoveType::VerticalWall, x, y };
+		}
+	}
+
+	if (count == 0)
+	{
+		return false;
+	}
+
+	std::uniform_int_distribution<unsigned int> dist(0, count - 1);
+	return MakeMove(candidates[dist(range)]);
+}
+
 PathAnalysis Game::AnalyzePlayerPath(std::uint8_t playerIndex) const noexcept
 {
 	PathAnalysis info{};
