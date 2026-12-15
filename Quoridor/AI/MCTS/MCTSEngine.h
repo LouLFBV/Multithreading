@@ -35,7 +35,7 @@ public:
 
 	void Initialize(const Game& game);
 
-	Move MCTSSearch(std::uint8_t searchTime);
+	Move MCTSSearch(std::uint32_t searchTime);
 
 private:
 	[[nodiscard]] inline float Average(std::uint16_t numberVisits, std::int16_t sommResults)
@@ -56,7 +56,7 @@ private:
 	}
 
 	
-	Move Loop(std::uint8_t searchTime);
+	Move Loop(std::uint32_t searchTime);
 
 	inline Move BestNextMove(std::uint16_t bestChildrenIndex) noexcept
 	{

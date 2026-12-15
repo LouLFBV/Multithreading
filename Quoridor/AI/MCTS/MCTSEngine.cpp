@@ -25,14 +25,15 @@ void MCTSEngine::Initialize(const Game& game)
 	);
 }
 
-Move MCTSEngine::MCTSSearch(std::uint8_t searchTime)
+Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 {
 	LOG_INFO("enter in MCTS SEARCH");
 	return Loop(searchTime);
 }
 
-Move MCTSEngine::Loop(std::uint8_t searchTime)
+Move MCTSEngine::Loop(std::uint32_t searchTime)
 {
+	LOG_INFO("enter in LOOP");
 	RESET_TIME;
 	float started = GET_ELAPSED_MILLISECONDS;
 	float currentTime;
@@ -45,7 +46,12 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 	std::uint8_t depth = 0;
 	while (HAVE_EXPIRED(searchTime) || tree_.size() < tree_.capacity())
 	{
+		LOG_INFO("enter in while");
 		currentNodeIdx_ = history_.top();
+		if (tree_.empty() || history_.empty())
+		{
+			LOG_INFO("enter in tree_.empty() or history_.empty()");
+		}
 		//Node& currentnode = tree_[currentIndex_];
 
 		//if (!nodeHasAllChildrens(currentIndex_))
@@ -249,7 +255,7 @@ std::int16_t MCTSEngine::ExecutePlayout(std::uint32_t nodeIndex, std::uint8_t de
 		result = -1;
 	}
 	LOG_INFO("RESULT PLAYOUT : " + std::to_string(result));
-	throw;
+	//throw;
 	
 	return result;
 }
