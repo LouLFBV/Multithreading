@@ -58,6 +58,7 @@ Move MCTSEngine::Loop(std::uint8_t searchTime)
 	// Marge de 140 nœuds pour éviter toute réallocation de tree_ pendant CreateAllChildrens
 	while (!HAVE_EXPIRED(searchTime) && (tree_.size() + 140) < NB_SIMULATIONS)
 	{
+		LOG_INFO("ON EST DANS LA BOUCLE");
 		currentNodeIdx_ = history_.top();
 
 		// Si on atteint un état terminal dans l'arbre, on rétropropague directement
