@@ -22,21 +22,21 @@ void AIController::SetId(std::uint8_t newId)
 
 void AIController::MoveAction(Move newMove) noexcept
 {
-	switch (newMove.GetMoveType())
-	{
-	case EMoveType::MovePawn:
-		LOG_INFO("Deplacement du pion");
-		break;
-	case EMoveType::HorizontalWall:
-		LOG_INFO("Placement d'un mur horizontal.");
-		break;
-	case EMoveType::VerticalWall:
-		LOG_INFO("Placement d'un mur vertical.");
-		break;
-	default:
-		LOG_WARNING("Type de coup inconnu !");
-		break;
-	}
+	//switch (newMove.GetMoveType())
+	//{
+	//case EMoveType::MovePawn:
+	//	LOG_INFO("Deplacement du pion");
+	//	break;
+	//case EMoveType::HorizontalWall:
+	//	LOG_INFO("Placement d'un mur horizontal.");
+	//	break;
+	//case EMoveType::VerticalWall:
+	//	LOG_INFO("Placement d'un mur vertical.");
+	//	break;
+	//default:
+	//	LOG_WARNING("Type de coup inconnu !");
+	//	break;
+	//}
 	if (!m_firstGame.MakeMove(newMove))
 	{
 		LOG_WARNING("Coup illégal tenté !");
@@ -63,9 +63,7 @@ const Move AIController::Analyze()
 
 	m_aiMCTS.Initialize(m_firstGame);
 
-	const auto initElapsedMs = static_cast<std::uint32_t>(
-		std::chrono::duration_cast<std::chrono::milliseconds>(
-			std::chrono::steady_clock::now() - turnStart).count());
+	const auto initElapsedMs = static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - turnStart).count());
 	const std::uint32_t remainingBudgetMs = (safeBudgetMs > initElapsedMs) ? (safeBudgetMs - initElapsedMs) : 5u;
 
 	return m_aiMCTS.MCTSSearch(remainingBudgetMs);
@@ -73,7 +71,7 @@ const Move AIController::Analyze()
 
 void AIController::AIMove(Move newMove) noexcept
 {
-	LOG_INFO("L'IA joue !");
+	//LOG_INFO("L'IA joue !");
 	SEND_MOVE(newMove);
 	MoveAction(newMove);
 }

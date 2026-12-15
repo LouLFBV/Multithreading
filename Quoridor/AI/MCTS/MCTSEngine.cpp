@@ -35,14 +35,15 @@ void MCTSEngine::Initialize(const Game& game)
 		game_.GetCandidateMoves(root_->possibleMoves_);
 		if (root_->possibleMoves_.empty())
 		{
-			game_.GetLegalsMoves(root_->possibleMoves_);
+			//game_.GetLegalsMoves(root_->possibleMoves_);
+			game_.GetCandidateMoves(root_->possibleMoves_);
 		}
 	}
 }
 
 Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 {
-	LOG_INFO("enter in MCTS SEARCH");
+	//LOG_INFO("enter in MCTS SEARCH");
 	//RESET_TIME;
 	//std::uint64_t started = GET_ELAPSED_MILLISECONDS;
 

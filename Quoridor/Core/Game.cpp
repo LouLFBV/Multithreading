@@ -95,21 +95,21 @@ bool Game::MakeMove(Move newMove) noexcept
 	return true;
 }
 
-std::vector<Move> Game::GetLegalsMoves()
-{
-	std::vector<Move> legalsMoves;
-
-	GetLegalsMoves(legalsMoves);
-
-	return legalsMoves;
-}
-
-void Game::GetLegalsMoves(std::vector<Move>& moves)
-{
-	moves.clear();
-	GetLegalsPawnMoves(moves);
-	GetLegalsWallsMoves(moves);
-}
+//std::vector<Move> Game::GetLegalsMoves()
+//{
+//	std::vector<Move> legalsMoves;
+//
+//	GetLegalsMoves(legalsMoves);
+//
+//	return legalsMoves;
+//}
+//
+//void Game::GetLegalsMoves(std::vector<Move>& moves)
+//{
+//	moves.clear();
+//	GetLegalsPawnMoves(moves);
+//	GetLegalsWallsMoves(moves);
+//}
 
 void Game::GetCandidateMoves(std::vector<Move>& moves)
 {
@@ -182,9 +182,13 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 				if (oppGain >= 1 && myGain <= 0)
 				{
 					if (oppGain >= 2)
+					{
 						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::HorizontalWall, x, y });
+					}
 					else
+					{
 						moves.emplace_back(EMoveType::HorizontalWall, x, y);
+					}
 				}
 			}
 		}
@@ -203,9 +207,13 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 				if (oppGain >= 1 && myGain <= 0)
 				{
 					if (oppGain >= 2)
+					{
 						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::VerticalWall, x, y });
+					}
 					else
+					{
 						moves.emplace_back(EMoveType::VerticalWall, x, y);
+					}
 				}
 			}
 		}
@@ -271,17 +279,12 @@ PathAnalysis Game::AnalyzePlayerPath(std::uint8_t playerIndex) const noexcept
 
 	std::uint8_t goalPosition = 255;
 
-	static constexpr std::array<DirOffset, 4> dirsP0 = { {
-		{ EDirection::Down, 9 },{ EDirection::Left, -1 },{ EDirection::Right, 1 },{ EDirection::Top, -9 }
-	} };
-	static constexpr std::array<DirOffset, 4> dirsP1 = { {
-		{ EDirection::Top, -9 },{ EDirection::Left, -1 },{ EDirection::Right, 1 },{ EDirection::Down, 9 }
-	} };
+	
 
 	while (head < tail && goalPosition == 255)
 	{
 		const std::uint8_t current = queue[head++];
-		const auto& directions = (playerIndex == 0) ? dirsP0 : dirsP1;
+		const auto& directions = (playerIndex == 0) ? m_dirsP0 : m_dirsP1;
 
 		for (const auto& [direction, offset] : directions)
 		{
@@ -430,45 +433,47 @@ void Game::GetLegalsWallsMoves(std::vector<Move>& moves)
 }
 
 
-bool Game::IsValid(Move candidateMove) const noexcept
-{
-	const std::uint8_t indexPositionCandidateMove = candidateMove.GetPosition();
-	if (candidateMove.GetMoveType() == EMoveType::MovePawn)
-	{
-		return IsValidPawn(indexPositionCandidateMove);
-	}
-	else
-	{
-		return IsValidWall(candidateMove);
-	}
-}
+//bool Game::IsValid(Move candidateMove) const noexcept
+//{
+//	const std::uint8_t indexPositionCandidateMove = candidateMove.GetPosition();
+//	if (candidateMove.GetMoveType() == EMoveType::MovePawn)
+//	{
+//		return IsValidPawn(indexPositionCandidateMove);
+//	}
+//	else
+//	{
+//		return IsValidWall(candidateMove);
+//	}
+//}
 
-bool Game::HasHWall(std::uint8_t bitIndex) const noexcept
-{
-	if ((m_hWallsPosition & (1ULL << bitIndex)) != 0)
-	{
-		return true;
-	}
-	return false;
-}
+//bool Game::HasHWall(std::uint8_t bitIndex) const noexcept
+//{
+//	if ((m_hWallsPosition & (1ULL << bitIndex)) != 0)
+//	{
+//		return true;
+//	}
+//	return false;
+//}
+//
+//bool Game::HasVWall(std::uint8_t bitIndex) const noexcept
+//{
+//	if ((m_vWallsPosition & (1ULL << bitIndex)) != 0)
+//	{
+//		return true;
+//	}
+//	return false;
+//}
 
-bool Game::HasVWall(std::uint8_t bitIndex) const noexcept
-{
-	if ((m_vWallsPosition & (1ULL << bitIndex)) != 0)
-	{
-		return true;
-	}
-	return false;
-}
+//bool Game::HasPawn(std::uint8_t positionIndex) const noexcept
+//{
+//	if (positionIndex == m_players[0].GetIndexPosition() || positionIndex == m_players[1].GetIndexPosition())
+//	{
+//		return true;
+//	}
+//	return false;
+//}
 
-bool Game::HasPawn(std::uint8_t positionIndex) const noexcept
-{
-	if (positionIndex == m_players[0].GetIndexPosition() || positionIndex == m_players[1].GetIndexPosition())
-	{
-		return true;
-	}
-	return false;
-}
+
 
 bool Game::IsBlocked(std::uint8_t position, EDirection direction) const noexcept
 {
