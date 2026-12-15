@@ -1,3 +1,5 @@
+//temmp
+
 #ifndef MCTSNODE_H
 #define MCTSNODE_H
 #pragma once
@@ -8,6 +10,12 @@
 #include <iostream>
 #include <cstdlib>
 #include "Core/Game.h"
+
+enum class ProvenState : uint8_t {
+	Unknown = 0,
+	Win = 1,
+	Loss = 2
+};
 
 struct State {
 	enum MyEnum : uint8_t {
@@ -20,6 +28,7 @@ struct State {
 struct alignas(64) Node
 {
 	static constexpr int64_t SCORE_SCALE = 100000;
+	std::atomic<ProvenState> provenState_{ ProvenState::Unknown };
 
 	std::atomic<uint8_t> enu{ State::Free };
 	std::atomic<uint32_t> n_{ 0 };
@@ -41,7 +50,8 @@ struct alignas(64) Node
 		, possibleMoves_(std::move(possibleMoves))
 		, currentMove_(move)
 		, player_(playerId)
-	{}
+	{
+	}
 
 	~Node() = default;
 

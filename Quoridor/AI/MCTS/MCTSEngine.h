@@ -20,33 +20,24 @@ private:
 	static constexpr float UCT_CONST = 1.414f;
 	static constexpr std::uint32_t NB_SIMULATIONS = 60000;
 	static constexpr std::uint8_t MAX_MOVE = 150;
-
 	Node* root_ = nullptr;
 	std::vector<std::unique_ptr<ThreadArena>> arenas_;
 	unsigned int numThreads_ = 4;
-
 	Game game_;
 
 public:
 	MCTSEngine();
-
 	void Initialize(const Game& game);
-
 	Move MCTSSearch(std::uint32_t searchTime);
 
 private:
+	std::atomic<bool> stopSearch_{ false };
 	static std::mt19937& GetRng();
-
-	void WorkerLoop(unsigned int threadId, std::uint32_t searchTime, std::stop_token stoken);
-
-	Node* Selection(Node* root, Game& localGame);
-
+	void WorkerLoop(unsigned int threadId, std::chrono::steady_clock::time_point deadline, std::stop_token stoken);
+	std::pair<Node*, bool> Selection(Node* root, Game& localGame);
 	Node* Expansion(Node* leaf, Game& localGame, ThreadArena& arena);
-
 	std::uint8_t ExecutePlayout(Game& localGame);
-
 	void ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId);
-
 	Move BestNextMove() const noexcept;
 };
 
