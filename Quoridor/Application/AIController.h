@@ -18,21 +18,20 @@ public:
 	void MoveAction(Move newMove) noexcept;
 	void OnOpponentMove(Move oppMove);
 
-	void SetAIConfig(SearchConfig newConfig) noexcept { m_aiConfig = newConfig; }
+	void SetAIConfig(std::uint8_t nbCores, std::uint32_t budget) noexcept;
 	void SetId(std::uint8_t newId);
 
 private:
-	SearchConfig m_aiConfig;
-	uint8_t m_aiId;
-
-	uint32_t m_searchStartTime = 0;
+	std::uint8_t m_aiId;
+	std::uint32_t m_aiBudget = 0;
+	std::uint32_t m_searchStartTime = 0;
 
 	Game m_firstGame; 
 	MCTSEngine m_aiMCTS;
 
 	[[nodiscard]] const Move Analyze();
 	void AIMove(Move newMove) noexcept;
-	void AIProcess() { AIMove(Analyze()); }
+	void inline AIProcess() { AIMove(Analyze()); }
 
 };
 

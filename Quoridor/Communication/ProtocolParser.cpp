@@ -59,7 +59,7 @@ void ProtocolParser::InterpreteCommand(AIController* ai, ECommand command, std::
 	switch (command)
 	{
 	case ECommand::Init:
-		ai->SetAIConfig({ element1, element2 });
+		ai->SetAIConfig( element1, element2 );
 		break;
 	case ECommand::Start:
 		ai->SetId(element1);

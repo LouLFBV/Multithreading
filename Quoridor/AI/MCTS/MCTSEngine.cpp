@@ -6,11 +6,6 @@
 #include "Utils/Logger.h"
 #include "Utils/Timer.h"
 
-MCTSEngine::MCTSEngine()
-{
-	unsigned int hw = std::thread::hardware_concurrency();
-	numThreads_ = (hw > 0) ? hw : 4;
-}
 
 std::mt19937& MCTSEngine::GetRng()
 {
@@ -20,16 +15,11 @@ std::mt19937& MCTSEngine::GetRng()
 
 void MCTSEngine::Initialize(const Game& game)
 {
-	LOG_INFO("enter in MCTS INITIALIZE");
 	game_ = game;
 
 	if (arenas_.empty())
 	{
-		arenas_.reserve(numThreads_);
-		for (unsigned int i = 0; i < numThreads_; ++i)
-		{
-			arenas_.push_back(std::make_unique<ThreadArena>(NB_SIMULATIONS));
-		}
+		SetNbCores(static_cast<std::uint8_t>(numThreads_));
 	}
 
 	for (auto& arena : arenas_)
@@ -42,8 +32,11 @@ void MCTSEngine::Initialize(const Game& game)
 	{
 		root_->parent = nullptr;
 		root_->player_ = 1 - game_.GetCurrentPlayerId();
-		//root_->possibleMoves_ = game_.GetLegalsMoves();
 		game_.GetCandidateMoves(root_->possibleMoves_);
+		if (root_->possibleMoves_.empty())
+		{
+			game_.GetLegalsMoves(root_->possibleMoves_);
+		}
 	}
 }
 
@@ -54,8 +47,8 @@ Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 	//std::uint64_t started = GET_ELAPSED_MILLISECONDS;
 
 	const auto startTime = std::chrono::steady_clock::now();
-	const std::uint32_t safeTime = (searchTime > 120) ? (searchTime - 120) : 10;
-	const auto deadline = startTime + std::chrono::milliseconds(safeTime);
+	const std::uint32_t effectiveTime = (searchTime > 20) ? searchTime : 20;
+	const auto deadline = startTime + std::chrono::milliseconds(effectiveTime);
 	if (!root_)
 	{
 		return Move{};
@@ -70,7 +63,7 @@ Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 
 		for (unsigned int i = 0; i < numThreads_; ++i)
 		{
-			workers.emplace_back([this, i, searchTime](std::stop_token stoken) {WorkerLoop(i, searchTime, stoken); });
+			workers.emplace_back([this, i, deadline](std::stop_token stoken) {WorkerLoop(i, deadline, stoken); });
 		}
 	}
 	Move selectedMove = BestNextMove();
@@ -81,16 +74,28 @@ Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 	return selectedMove;
 }
 
-void MCTSEngine::WorkerLoop(unsigned int threadId, std::uint32_t searchTime, std::stop_token stoken)
+void MCTSEngine::SetNbCores(std::uint8_t nbCores) noexcept
+{
+	numThreads_ = (nbCores > 0) ? nbCores : 4u;
+
+	arenas_.clear();
+	arenas_.reserve(numThreads_);
+	for (unsigned int i = 0; i < numThreads_; ++i)
+	{
+		arenas_.push_back(std::make_unique<ThreadArena>(NB_SIMULATIONS));
+	}
+}
+
+void MCTSEngine::WorkerLoop(unsigned int threadId, std::chrono::steady_clock::time_point deadline , std::stop_token stoken)
 {
 	ThreadArena& myArena = *arenas_[threadId];
 
-	while (!stoken.stop_requested() && !HAVE_EXPIRED(searchTime))
+	while (!stoken.stop_requested() && std::chrono::steady_clock::now() < deadline)
 	{
 		Game localGame = game_;
 		Node* node = Selection(root_, localGame);
 		node = Expansion(node, localGame, myArena);
-		std::uint8_t winnerId = ExecutePlayout(localGame);
+		std::uint8_t winnerId = ExecutePlayout(localGame, deadline);
 		ExecuteBackPropagation(node, winnerId);
 	}
 }
@@ -153,13 +158,18 @@ Node* MCTSEngine::Expansion(Node* leaf, Game& localGame, ThreadArena& arena)
 	{
 		if (leaf->possibleMoves_.empty())
 		{
-			leaf->possibleMoves_ = localGame.GetLegalsMoves();
+			//leaf->possibleMoves_ = localGame.GetLegalsMoves();
+			localGame.GetCandidateMoves(leaf->possibleMoves_);
 		}
 
 		size_t count = leaf->possibleMoves_.size();
 		if (count > 0)
 		{
-			std::shuffle(leaf->possibleMoves_.begin(), leaf->possibleMoves_.end(), GetRng());
+			if (count > 1)
+			{
+				std::shuffle(leaf->possibleMoves_.begin() + 1, leaf->possibleMoves_.end(), GetRng());
+			}
+			//std::shuffle(leaf->possibleMoves_.begin(), leaf->possibleMoves_.end(), GetRng());
 			std::uint8_t moverId = localGame.GetCurrentPlayerId();
 
 			Node* childrenBlock = arena.allocate(count);
@@ -190,19 +200,70 @@ Node* MCTSEngine::Expansion(Node* leaf, Game& localGame, ThreadArena& arena)
 	return leaf;
 }
 
-std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame)
+std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clock::time_point deadline)
 {
+	//std::uint8_t depth = 0;
+	//std::vector<Move> possibleMoves;
+	//auto& gen = GetRng();
+
+	//while (!localGame.IsGameOver() && depth < MAX_MOVE)
+	//{
+	//	localGame.GetCandidateMoves(possibleMoves);
+	//	if (possibleMoves.empty())
+	//		break;
+	//	std::uniform_int_distribution<size_t> dist(0, possibleMoves.size() - 1);
+	//	localGame.MakeMove(possibleMoves[dist(gen)]);
+	//	++depth;
+	//}
+
 	std::uint8_t depth = 0;
-	std::vector<Move> possibleMoves;
+	std::vector<Move> pawnMoves;
+	pawnMoves.reserve(5);
 	auto& gen = GetRng();
+	std::uniform_int_distribution<int> actionDist(0, 99);
 
 	while (!localGame.IsGameOver() && depth < MAX_MOVE)
 	{
-		localGame.GetCandidateMoves(possibleMoves);
-		if (possibleMoves.empty())
+		if ((depth & 3) == 0 && std::chrono::steady_clock::now() >= deadline)
+		{
 			break;
-		std::uniform_int_distribution<size_t> dist(0, possibleMoves.size() - 1);
-		localGame.MakeMove(possibleMoves[dist(gen)]);
+		}
+
+		const std::uint8_t me = localGame.GetCurrentPlayerId();
+		const std::uint8_t opp = 1 - me;
+		const int roll = actionDist(gen);
+		bool moved = false;
+
+		if (roll < 80)
+		{
+			// 80 % : avancer sur le plus court chemin (1 seul BFS)
+			const PathAnalysis myPath = localGame.AnalyzePlayerPath(me);
+			if (myPath.nextStep != 255 && localGame.IsValidPawn(myPath.nextStep))
+			{
+				moved = localGame.MakeMove(Move{ EMoveType::MovePawn, myPath.nextStep });
+			}
+		}
+		else if (roll < 95 && localGame.PlayerCanUseWall(me))
+		{
+			// 15 % : poser un mur qui coupe réellement le chemin adverse
+			const PathAnalysis oppPath = localGame.AnalyzePlayerPath(opp);
+			moved = localGame.TryPlayRandomCuttingWall(oppPath.cutH, oppPath.cutV, gen);
+
+		}
+
+		// Repli (5 % aléatoire, face-à-face entre pions, ou mur bloquant)
+		if (!moved)
+		{
+			pawnMoves.clear();
+			localGame.GetLegalsPawnMoves(pawnMoves);
+			if (pawnMoves.empty())
+			{
+				break;
+			}
+			std::uniform_int_distribution<size_t> pawnDist(0, pawnMoves.size() - 1);
+			localGame.MakeMove(pawnMoves[pawnDist(gen)]);
+		}
+
 		++depth;
 	}
 
@@ -217,7 +278,9 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame)
 	const int score0 = static_cast<int>(p0.distance) * 2 + (turnPlayer == 0 ? 0 : 1) - static_cast<int>(localGame.GetWallsLeft(0));
 	const int score1 = static_cast<int>(p1.distance) * 2 + (turnPlayer == 1 ? 0 : 1) - static_cast<int>(localGame.GetWallsLeft(1));
 
-	return (score0 < score1) ? 0 : 1;
+	if (score0 < score1) return 0;
+	if (score1 < score0) return 1;
+	return 2;
 }
 
 void MCTSEngine::ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId)
@@ -251,12 +314,15 @@ void MCTSEngine::ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId)
 
 Move MCTSEngine::BestNextMove() const noexcept
 {
-	if (!root_ || root_->numChildrens_ == 0)
+	if (!root_)
 		return Move{};
+
+	if (root_->numChildrens_ == 0)
+		return !root_->possibleMoves_.empty() ? root_->possibleMoves_[0] : Move{};
 
 	Node* children = root_->firstChild.load(std::memory_order_acquire);
 	if (!children)
-		return Move{};
+		return !root_->possibleMoves_.empty() ? root_->possibleMoves_[0] : Move{};
 
 	uint32_t bestVisits = 0;
 	Move bestMove = children[0].currentMove_;

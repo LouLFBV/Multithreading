@@ -119,7 +119,7 @@ public:
 	void GetLegalsPawnMoves(std::vector<Move>& moves) const;
 	std::uint8_t GetWallsLeft(std::uint8_t playerId) const noexcept { return m_wallsLeft[playerId]; }
 
-	//bool TryPlayRandomCuttingWall(std::uint64_t cutH, std::uint64_t cutV, std::mt19937& range) noexcept;
+	bool TryPlayRandomCuttingWall(std::uint64_t cutH, std::uint64_t cutV, std::mt19937& range) noexcept;
 
 	PathAnalysis AnalyzePlayerPath(std::uint8_t playerIndex) const noexcept;
 
