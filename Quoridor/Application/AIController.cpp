@@ -14,11 +14,6 @@ void AIController::SetId(std::uint8_t newId)
 	}
 }
 
-void AIController::Reset() noexcept
-{
-	m_firstGame.ResetGame();
-	//m_aiMCTS.Reset();
-}
 
 void AIController::MoveAction(Move newMove) noexcept
 {
@@ -46,11 +41,8 @@ void AIController::MoveAction(Move newMove) noexcept
 void AIController::OnOpponentMove(Move oppMove) 
 {
 	MoveAction(oppMove);
-	LOG_INFO("Enter in Opponent Move, next line is if !m_firstGame.IsGameOver()");
-	//AIProcess();
 	if (!m_firstGame.IsGameOver())
 	{
-		LOG_INFO("if !m_firstGame.IsGameOver()");
 		AIProcess();
 	}
 }
