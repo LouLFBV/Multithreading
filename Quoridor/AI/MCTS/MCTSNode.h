@@ -4,63 +4,101 @@
 
 #include <cstdint>
 #include <vector>
-#include <utility>
-#include <optional>
+#include <atomic>
+#include <iostream>
+#include <cstdlib>
 #include "Core/Game.h"
-		
 
-struct Node //min : 53 octets max : 319 octets
+struct State {
+	enum MyEnum : uint8_t {
+		Free = 0,
+		inWork = 1,
+		Full = 2
+	};
+};
+
+struct alignas(64) Node
 {
-	uint16_t n_{};    //2 octets
-	int16_t w_{};	 // 2 octets
-	//float uct_{};	// 4 octets
+	static constexpr int64_t SCORE_SCALE = 100000;
 
-	std::optional<std::uint16_t> parentIndex_ = std::nullopt; // 8 octets
-	std::uint16_t firstChildIndex_{}; //2 octets
-	std::uint8_t numChildrens_{}; // 1 octet
+	std::atomic<uint8_t> enu{ State::Free };
+	std::atomic<uint32_t> n_{ 0 };
+	std::atomic<int64_t> w_{ 0 };
+	std::atomic<uint32_t> virtualLoss_{ 0 };
 
-	std::vector<Move> possibleMoves_; // min 32 octet max : 298 octets
-	Move currentMove_{}; // 2 octets
-	std::uint8_t player_{};
-	Game game_;
-	std::uint16_t currentId_;
-	bool isInitialize_ = false;
+	Node* parent = nullptr;
+	std::atomic<Node*> firstChild{ nullptr };
+	std::uint8_t numChildrens_{ 0 };
 
-	//root Node
-	Node(const Game game,std::uint16_t currentId, std::vector<Move>&& possibleMoves )
-		: game_(game)
-		, currentId_(currentId)
+	std::vector<Move> possibleMoves_;
+	Move currentMove_{};
+	std::uint8_t player_{ 0 };
+
+	Node() = default;
+
+	Node(Move move, Node* parentNode, std::uint8_t playerId, std::vector<Move>&& possibleMoves = {})
+		: parent(parentNode)
 		, possibleMoves_(std::move(possibleMoves))
-		, isInitialize_(true)
-	{
-	};
+		, currentMove_(move)
+		, player_(playerId)
+	{}
 
-	//Children Node
-	Node(Game game, std::uint16_t parent, std::uint16_t currentId, Move currentMove)
-		: game_(game)
-		, currentId_(currentId)
-		, parentIndex_(parent)
-		, currentMove_(currentMove)
-	{
-	};
+	~Node() = default;
 
-	inline void Initialize() noexcept
-	{
-		game_.MakeMove(currentMove_);
-		player_ = game_.GetCurrentPlayerId();
-		game_.GetLegalsMoves(possibleMoves_);
-		isInitialize_ = true;
-	}
 	inline void ClearPossibleMoves() noexcept
 	{
 		std::vector<Move>().swap(possibleMoves_);
 	}
+};
 
-	bool operator==(const Node& other) const noexcept
-	{
-		return currentId_ == other.currentId_;
+class ThreadArena {
+private:
+	Node* buffer = nullptr;
+	size_t capacity = 0;
+	size_t offset = 0;
+
+public:
+	ThreadArena(const ThreadArena&) = delete;
+	ThreadArena& operator=(const ThreadArena&) = delete;
+
+	ThreadArena(size_t maxNodes) : capacity(maxNodes) {
+#ifdef _WIN32
+		buffer = static_cast<Node*>(_aligned_malloc(maxNodes * sizeof(Node), 64));
+#else
+		buffer = static_cast<Node*>(std::aligned_alloc(64, maxNodes * sizeof(Node)));
+#endif
+		if (!buffer) {
+			std::cerr << "Erreur d'allocation memoire pour ThreadArena\n";
+			std::exit(1);
+		}
 	}
 
+	~ThreadArena() {
+		reset();
+#ifdef _WIN32
+		_aligned_free(buffer);
+#else
+		std::free(buffer);
+#endif
+	}
+
+	Node* allocate(size_t count) {
+		if (offset + count > capacity)
+			return nullptr;
+		Node* ptr = &buffer[offset];
+		offset += count;
+		for (size_t i = 0; i < count; ++i) {
+			new (&ptr[i]) Node();
+		}
+		return ptr;
+	}
+
+	void reset() {
+		for (size_t nb = 0; nb < offset; ++nb) {
+			buffer[nb].~Node();
+		}
+		offset = 0;
+	}
 };
 
 #endif // !MCTSNODE_H
