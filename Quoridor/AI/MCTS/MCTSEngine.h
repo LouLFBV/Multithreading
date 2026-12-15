@@ -9,6 +9,7 @@
 #include <atomic>
 #include <cmath>
 #include <random>
+#include <chrono>
 
 #include "AI/MCTS/MCTSNode.h"
 #include "Core/Game.h"

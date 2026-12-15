@@ -42,15 +42,20 @@ void MCTSEngine::Initialize(const Game& game)
 	{
 		root_->parent = nullptr;
 		root_->player_ = 1 - game_.GetCurrentPlayerId();
-		root_->possibleMoves_ = game_.GetLegalsMoves();
+		//root_->possibleMoves_ = game_.GetLegalsMoves();
+		game_.GetCandidateMoves(root_->possibleMoves_);
 	}
 }
 
 Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 {
 	LOG_INFO("enter in MCTS SEARCH");
-	RESET_TIME;
-	std::uint64_t started = GET_ELAPSED_MILLISECONDS;
+	//RESET_TIME;
+	//std::uint64_t started = GET_ELAPSED_MILLISECONDS;
+
+	const auto startTime = std::chrono::steady_clock::now();
+	const std::uint32_t safeTime = (searchTime > 120) ? (searchTime - 120) : 10;
+	const auto deadline = startTime + std::chrono::milliseconds(safeTime);
 	if (!root_)
 	{
 		return Move{};
@@ -69,7 +74,9 @@ Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 		}
 	}
 	Move selectedMove = BestNextMove();
-	std::uint64_t timerMs = GET_ELAPSED_MILLISECONDS - started;
+	//std::uint64_t timerMs = GET_ELAPSED_MILLISECONDS - started;
+
+	const auto timerMs = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startTime).count();
 	LOG_INFO("Decision Time : " + std::to_string(timerMs) + " ms | Root visits : " + std::to_string(root_->n_.load()));
 	return selectedMove;
 }
@@ -191,7 +198,7 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame)
 
 	while (!localGame.IsGameOver() && depth < MAX_MOVE)
 	{
-		possibleMoves = localGame.GetLegalsMoves();
+		localGame.GetCandidateMoves(possibleMoves);
 		if (possibleMoves.empty())
 			break;
 		std::uniform_int_distribution<size_t> dist(0, possibleMoves.size() - 1);
@@ -199,11 +206,18 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame)
 		++depth;
 	}
 
-	if (localGame.IsGameOver() == 0)
-		return 0;
-	if (localGame.IsGameOver() == 1)
-		return 1;
-	return 2;
+	if (localGame.HasPlayerWon(0)) return 0;
+	if (localGame.HasPlayerWon(1)) return 1;
+
+	// Coupure par évaluation : distance restante + avantage du trait + murs conservés
+	const PathAnalysis p0 = localGame.AnalyzePlayerPath(0);
+	const PathAnalysis p1 = localGame.AnalyzePlayerPath(1);
+	const std::uint8_t turnPlayer = localGame.GetCurrentPlayerId();
+
+	const int score0 = static_cast<int>(p0.distance) * 2 + (turnPlayer == 0 ? 0 : 1) - static_cast<int>(localGame.GetWallsLeft(0));
+	const int score1 = static_cast<int>(p1.distance) * 2 + (turnPlayer == 1 ? 0 : 1) - static_cast<int>(localGame.GetWallsLeft(1));
+
+	return (score0 < score1) ? 0 : 1;
 }
 
 void MCTSEngine::ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId)
