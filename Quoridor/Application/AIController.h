@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include "Application/SearchConfig.h"
 #include "Core/Move.h"
 #include "Core/Game.h"
 #include "AI/MCTS/MCTSEngine.h"
