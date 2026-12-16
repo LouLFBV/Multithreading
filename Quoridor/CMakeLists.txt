@@ -8,8 +8,6 @@ set(_AI_MCTS
 set(_APPLICATION
   ${CMAKE_CURRENT_SOURCE_DIR}/Application/AIController.h
   ${CMAKE_CURRENT_SOURCE_DIR}/Application/AIController.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Application/SearchConfig.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/Application/SearchConfig.cpp
 )
 
 set(_COMMUNICATION
@@ -29,38 +27,17 @@ set(_CORE
 )
 
 set(_OPTIMIZATION
-  ${CMAKE_CURRENT_SOURCE_DIR}/Optimization/MemoryPool.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/Optimization/MemoryPool.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Optimization/TranspositionTable.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/Optimization/TranspositionTable.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Optimization/ZobristHasher.h
   ${CMAKE_CURRENT_SOURCE_DIR}/Optimization/ZobristHasher.cpp
 )
 
-set(_PARALLEL
-  ${CMAKE_CURRENT_SOURCE_DIR}/Parallel/MCTSManager.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/Parallel/MCTSManager.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Parallel/MCTSWorker.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/Parallel/MCTSWorker.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Parallel/SearchContext.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/Parallel/SearchContext.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Parallel/ThreadPool.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/Parallel/ThreadPool.cpp
-)
 
-set(_TESTS
-  # ${CMAKE_CURRENT_SOURCE_DIR}/Tests/Tests.h
-)
 
 set(_UTILS
   ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Logger.h
   ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Logger.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Statistics.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Statistics.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Timer.h
   ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Timer.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Composite.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/Utils/Composite.cpp
 )
 
 add_executable(${CMAKE_PROJECT_NAME}
@@ -70,8 +47,6 @@ add_executable(${CMAKE_PROJECT_NAME}
   ${_COMMUNICATION}
   ${_CORE}
   ${_OPTIMIZATION}
-  ${_PARALLEL}
-  ${_TESTS}
   ${_UTILS}
 )
 
@@ -81,8 +56,6 @@ source_group(TREE ${CMAKE_SOURCE_DIR} FILES
   ${_COMMUNICATION}
   ${_CORE}
   ${_OPTIMIZATION}
-  ${_PARALLEL}
-  ${_TESTS}
   ${_UTILS}
 )
 

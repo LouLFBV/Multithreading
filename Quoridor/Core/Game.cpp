@@ -62,7 +62,7 @@ bool Game::UseWall(Move wallMove, std::uint8_t playerId) noexcept
 	}
 	else
 	{
-		LOG_WARNING("Pas possile de placer un mur ici !");
+		//LOG_WARNING("Pas possile de placer un mur ici !");
 	}
 	return false;
 }
@@ -159,6 +159,8 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 		return;
 	}
 
+	const std::size_t wallStartIdx = moves.size();
+
 	for (std::uint8_t position = 0; position < 64; ++position)
 	{
 		const std::uint64_t mask = 1ULL << position;
@@ -177,9 +179,12 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
 				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
 
-				if (oppGain >=2 && myGain <= 0)
+				if (oppGain >= 1 && myGain <= 0)
 				{
-					moves.emplace_back(EMoveType::HorizontalWall, x, y);
+					if (oppGain >= 2)
+						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::HorizontalWall, x, y });
+					else
+						moves.emplace_back(EMoveType::HorizontalWall, x, y);
 				}
 			}
 		}
@@ -195,9 +200,12 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
 				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
 
-				if (oppGain >=2 && myGain <= 0)
+				if (oppGain >= 1 && myGain <= 0)
 				{
-					moves.emplace_back(EMoveType::VerticalWall, x, y);
+					if (oppGain >= 2)
+						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::VerticalWall, x, y });
+					else
+						moves.emplace_back(EMoveType::VerticalWall, x, y);
 				}
 			}
 		}
@@ -211,7 +219,7 @@ bool Game::TryPlayRandomCuttingWall(std::uint64_t cutH, std::uint64_t cutV, std:
 		return false;
 	}
 
-	std::array<Move, 64> candidates{};
+	std::array<Move, 128> candidates{};
 	std::uint8_t count = 0;
 
 	for (std::uint8_t position = 0; position < 64; ++position)
