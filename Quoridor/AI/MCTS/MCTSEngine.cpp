@@ -1,11 +1,11 @@
 ﻿#include "AI/MCTS/MCTSEngine.h"
 
 #include <algorithm>
+#include <chrono>
 #include <string>
 
 #include "Utils/Logger.h"
 #include "Utils/Timer.h"
-
 
 std::mt19937& MCTSEngine::GetRng()
 {
@@ -16,6 +16,7 @@ std::mt19937& MCTSEngine::GetRng()
 void MCTSEngine::Initialize(const Game& game)
 {
 	game_ = game;
+	stopSearch_.store(false, std::memory_order_relaxed);
 
 	if (arenas_.empty())
 	{
@@ -42,14 +43,11 @@ void MCTSEngine::Initialize(const Game& game)
 
 Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 {
-	LOG_INFO("enter in MCTS SEARCH");
-	//RESET_TIME;
-	//std::uint64_t started = GET_ELAPSED_MILLISECONDS;
-
 	const auto startTime = std::chrono::steady_clock::now();
 	const std::uint32_t effectiveTime = (searchTime > 20) ? searchTime : 20;
 	const auto deadline = startTime + std::chrono::milliseconds(effectiveTime);
-	if (!root_)
+
+	if (!root_ || root_->possibleMoves_.empty())
 	{
 		return Move{};
 	}
@@ -57,19 +55,23 @@ Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 	{
 		return root_->possibleMoves_[0];
 	}
+
 	{
 		std::vector<std::jthread> workers;
 		workers.reserve(numThreads_);
 
 		for (unsigned int i = 0; i < numThreads_; ++i)
 		{
-			workers.emplace_back([this, i, deadline](std::stop_token stoken) {WorkerLoop(i, deadline, stoken); });
+			workers.emplace_back([this, i, deadline](std::stop_token stoken)
+				{
+					WorkerLoop(i, deadline, stoken);
+				});
 		}
 	}
-	Move selectedMove = BestNextMove();
-	//std::uint64_t timerMs = GET_ELAPSED_MILLISECONDS - started;
 
-	const auto timerMs = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startTime).count();
+	Move selectedMove = BestNextMove();
+	const auto timerMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+		std::chrono::steady_clock::now() - startTime).count();
 	LOG_INFO("Decision Time : " + std::to_string(timerMs) + " ms | Root visits : " + std::to_string(root_->n_.load()));
 	return selectedMove;
 }
@@ -86,41 +88,96 @@ void MCTSEngine::SetNbCores(std::uint8_t nbCores) noexcept
 	}
 }
 
-void MCTSEngine::WorkerLoop(unsigned int threadId, std::chrono::steady_clock::time_point deadline , std::stop_token stoken)
+void MCTSEngine::WorkerLoop(unsigned int threadId, std::chrono::steady_clock::time_point deadline, std::stop_token stoken)
 {
 	ThreadArena& myArena = *arenas_[threadId];
 
-	while (!stoken.stop_requested() && std::chrono::steady_clock::now() < deadline)
+	while (!stoken.stop_requested()
+		&& !stopSearch_.load(std::memory_order_relaxed)
+		&& std::chrono::steady_clock::now() < deadline)
 	{
 		Game localGame = game_;
-		Node* node = Selection(root_, localGame);
+		auto [node, foundImmediateWin] = Selection1(root_, localGame);
+		if (foundImmediateWin)
+		{
+			stopSearch_.store(true, std::memory_order_relaxed);
+			break;
+		}
+
+		// Nettoie virtualLoss_ et propage l'état au parent si le nœud est déjà prouvé
+		const ProvenState selState = node->provenState_.load(std::memory_order_acquire);
+		if (selState != ProvenState::Unknown)
+		{
+			const std::uint8_t provenWinner = (selState == ProvenState::Win) ? node->player_ : (1 - node->player_);
+			ExecuteBackPropagation(node, provenWinner);
+			continue;
+		}
+
 		node = Expansion(node, localGame, myArena);
+
+		const ProvenState expState = node->provenState_.load(std::memory_order_acquire);
+		if (expState != ProvenState::Unknown)
+		{
+			const std::uint8_t provenWinner = (expState == ProvenState::Win) ? node->player_ : (1 - node->player_);
+			ExecuteBackPropagation(node, provenWinner);
+			if (expState == ProvenState::Win && node->parent == root_)
+			{
+				stopSearch_.store(true, std::memory_order_relaxed);
+				break;
+			}
+			continue;
+		}
+
 		std::uint8_t winnerId = ExecutePlayout(localGame, deadline);
 		ExecuteBackPropagation(node, winnerId);
 	}
 }
 
-Node* MCTSEngine::Selection(Node* root, Game& localGame)
+std::pair<Node*, bool> MCTSEngine::Selection1(Node* root, Game& localGame)
 {
 	Node* current = root;
 
 	while (current->enu.load(std::memory_order_acquire) == State::Full && current->numChildrens_ > 0)
 	{
+		if (current->provenState_.load(std::memory_order_acquire) != ProvenState::Unknown)
+			break;
+
 		Node* children = current->firstChild.load(std::memory_order_acquire);
 		std::uint8_t count = current->numChildrens_;
 		if (!children || count == 0)
 			break;
+
 		Node* bestChild = nullptr;
 		float bestUCT = -1e9f;
 		uint32_t parentVisits = current->n_.load(std::memory_order_relaxed);
 		float lnNparent = std::logf(static_cast<float>(std::max(1u, parentVisits)));
+
 		for (std::uint8_t i = 0; i < count; ++i)
 		{
 			Node* child = &children[i];
+			ProvenState pState = child->provenState_.load(std::memory_order_acquire);
+
+			if (pState == ProvenState::Win)
+			{
+				child->n_.fetch_add(1000000, std::memory_order_relaxed);
+				if (current == root)
+				{
+					return { child, true };
+				}
+				// L'adversaire a un coup gagnant depuis current -> current est perdant
+				current->provenState_.store(ProvenState::Loss, std::memory_order_release);
+				return { current, false };
+			}
+			if (pState == ProvenState::Loss)
+			{
+				continue;
+			}
+
 			uint32_t visits = child->n_.load(std::memory_order_relaxed);
 			uint32_t vLoss = child->virtualLoss_.load(std::memory_order_relaxed);
 			uint32_t effectiveVisits = visits + vLoss;
 			float uct;
+
 			if (effectiveVisits == 0)
 			{
 				uct = 1e9f + std::uniform_real_distribution<float>(0.0f, 1.0f)(GetRng());
@@ -132,34 +189,50 @@ Node* MCTSEngine::Selection(Node* root, Game& localGame)
 				float exploration = UCT_CONST * std::sqrtf(lnNparent / static_cast<float>(effectiveVisits));
 				uct = exploitation + exploration;
 			}
+
 			if (uct > bestUCT)
 			{
 				bestUCT = uct;
 				bestChild = child;
 			}
 		}
+
+		// Tous les enfants de current sont perdants -> current est une victoire forcée
 		if (!bestChild)
-			break;
+		{
+			current->provenState_.store(ProvenState::Win, std::memory_order_release);
+			return { current, (current == root) };
+		}
+
 		bestChild->virtualLoss_.fetch_add(1, std::memory_order_relaxed);
 		current = bestChild;
 		localGame.MakeMove(current->currentMove_);
 	}
 
-	return current;
+	return { current, false };
 }
 
 Node* MCTSEngine::Expansion(Node* leaf, Game& localGame, ThreadArena& arena)
 {
 	if (localGame.IsGameOver())
+	{
+		if (localGame.HasPlayerWon(leaf->player_))
+			leaf->provenState_.store(ProvenState::Win, std::memory_order_release);
+		else
+			leaf->provenState_.store(ProvenState::Loss, std::memory_order_release);
 		return leaf;
+	}
 
 	uint8_t expected = State::Free;
 	if (leaf->enu.compare_exchange_strong(expected, State::inWork, std::memory_order_acquire))
 	{
 		if (leaf->possibleMoves_.empty())
 		{
-			//leaf->possibleMoves_ = localGame.GetLegalsMoves();
 			localGame.GetCandidateMoves(leaf->possibleMoves_);
+			if (leaf->possibleMoves_.empty())
+			{
+				localGame.GetLegalsMoves(leaf->possibleMoves_);
+			}
 		}
 
 		size_t count = leaf->possibleMoves_.size();
@@ -169,23 +242,40 @@ Node* MCTSEngine::Expansion(Node* leaf, Game& localGame, ThreadArena& arena)
 			{
 				std::shuffle(leaf->possibleMoves_.begin() + 1, leaf->possibleMoves_.end(), GetRng());
 			}
-			//std::shuffle(leaf->possibleMoves_.begin(), leaf->possibleMoves_.end(), GetRng());
-			std::uint8_t moverId = localGame.GetCurrentPlayerId();
 
+			std::uint8_t moverId = localGame.GetCurrentPlayerId();
 			Node* childrenBlock = arena.allocate(count);
 			if (childrenBlock)
 			{
+				Node* immediateWinChild = nullptr;
+
 				for (size_t i = 0; i < count; ++i)
 				{
 					childrenBlock[i].parent = leaf;
 					childrenBlock[i].currentMove_ = leaf->possibleMoves_[i];
 					childrenBlock[i].player_ = moverId;
+
+					Game testGame = localGame;
+					testGame.MakeMove(leaf->possibleMoves_[i]);
+					if (testGame.IsGameOver() && testGame.HasPlayerWon(moverId))
+					{
+						childrenBlock[i].provenState_.store(ProvenState::Win, std::memory_order_release);
+						immediateWinChild = &childrenBlock[i];
+					}
 				}
 
 				leaf->ClearPossibleMoves();
 				leaf->numChildrens_ = static_cast<std::uint8_t>(count);
 				leaf->firstChild.store(childrenBlock, std::memory_order_release);
 				leaf->enu.store(State::Full, std::memory_order_release);
+
+				if (immediateWinChild)
+				{
+					leaf->provenState_.store(ProvenState::Loss, std::memory_order_release);
+					immediateWinChild->virtualLoss_.fetch_add(1, std::memory_order_relaxed);
+					localGame.MakeMove(immediateWinChild->currentMove_);
+					return immediateWinChild;
+				}
 
 				Node* chosenChild = &childrenBlock[0];
 				chosenChild->virtualLoss_.fetch_add(1, std::memory_order_relaxed);
@@ -202,22 +292,8 @@ Node* MCTSEngine::Expansion(Node* leaf, Game& localGame, ThreadArena& arena)
 
 std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clock::time_point deadline)
 {
-	//std::uint8_t depth = 0;
-	//std::vector<Move> possibleMoves;
-	//auto& gen = GetRng();
-
-	//while (!localGame.IsGameOver() && depth < MAX_MOVE)
-	//{
-	//	localGame.GetCandidateMoves(possibleMoves);
-	//	if (possibleMoves.empty())
-	//		break;
-	//	std::uniform_int_distribution<size_t> dist(0, possibleMoves.size() - 1);
-	//	localGame.MakeMove(possibleMoves[dist(gen)]);
-	//	++depth;
-	//}
-
 	std::uint8_t depth = 0;
-	std::vector<Move> pawnMoves;
+	thread_local std::vector<Move> pawnMoves;
 	pawnMoves.reserve(5);
 	auto& gen = GetRng();
 	std::uniform_int_distribution<int> actionDist(0, 99);
@@ -236,7 +312,6 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clo
 
 		if (roll < 80)
 		{
-			// 80 % : avancer sur le plus court chemin (1 seul BFS)
 			const PathAnalysis myPath = localGame.AnalyzePlayerPath(me);
 			if (myPath.nextStep != 255 && localGame.IsValidPawn(myPath.nextStep))
 			{
@@ -245,13 +320,10 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clo
 		}
 		else if (roll < 95 && localGame.PlayerCanUseWall(me))
 		{
-			// 15 % : poser un mur qui coupe réellement le chemin adverse
 			const PathAnalysis oppPath = localGame.AnalyzePlayerPath(opp);
 			moved = localGame.TryPlayRandomCuttingWall(oppPath.cutH, oppPath.cutV, gen);
-
 		}
 
-		// Repli (5 % aléatoire, face-à-face entre pions, ou mur bloquant)
 		if (!moved)
 		{
 			pawnMoves.clear();
@@ -270,7 +342,6 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clo
 	if (localGame.HasPlayerWon(0)) return 0;
 	if (localGame.HasPlayerWon(1)) return 1;
 
-	// Coupure par évaluation : distance restante + avantage du trait + murs conservés
 	const PathAnalysis p0 = localGame.AnalyzePlayerPath(0);
 	const PathAnalysis p1 = localGame.AnalyzePlayerPath(1);
 	const std::uint8_t turnPlayer = localGame.GetCurrentPlayerId();
@@ -286,6 +357,7 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clo
 void MCTSEngine::ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId)
 {
 	Node* current = leaf;
+	Node* childProven = nullptr;
 
 	while (current != nullptr)
 	{
@@ -300,14 +372,43 @@ void MCTSEngine::ExecuteBackPropagation(Node* leaf, std::uint8_t winnerId)
 		{
 			points = Node::SCORE_SCALE;
 		}
-
 		current->w_.fetch_add(points, std::memory_order_relaxed);
+
+		if (childProven != nullptr && current->provenState_.load(std::memory_order_acquire) == ProvenState::Unknown)
+		{
+			ProvenState childState = childProven->provenState_.load(std::memory_order_acquire);
+
+			if (childState == ProvenState::Win)
+			{
+				current->provenState_.store(ProvenState::Loss, std::memory_order_release);
+			}
+			else if (childState == ProvenState::Loss && current->enu.load(std::memory_order_acquire) == State::Full)
+			{
+				Node* children = current->firstChild.load(std::memory_order_acquire);
+				std::uint8_t count = current->numChildrens_;
+				bool allLoss = (children != nullptr && count > 0);
+
+				for (std::uint8_t i = 0; i < count; ++i)
+				{
+					if (children[i].provenState_.load(std::memory_order_acquire) != ProvenState::Loss)
+					{
+						allLoss = false;
+						break;
+					}
+				}
+				if (allLoss)
+				{
+					current->provenState_.store(ProvenState::Win, std::memory_order_release);
+				}
+			}
+		}
 
 		if (current != root_)
 		{
 			current->virtualLoss_.fetch_sub(1, std::memory_order_relaxed);
 		}
 
+		childProven = current;
 		current = current->parent;
 	}
 }
@@ -326,11 +427,26 @@ Move MCTSEngine::BestNextMove() const noexcept
 
 	uint32_t bestVisits = 0;
 	Move bestMove = children[0].currentMove_;
+	bool foundNonLoss = false;
 
 	for (std::uint8_t i = 0; i < root_->numChildrens_; ++i)
 	{
+		ProvenState pState = children[i].provenState_.load(std::memory_order_acquire);
+		if (pState == ProvenState::Win)
+		{
+			return children[i].currentMove_;
+		}
+
 		uint32_t visits = children[i].n_.load(std::memory_order_relaxed);
-		if (visits > bestVisits)
+		bool isLoss = (pState == ProvenState::Loss);
+
+		if (!isLoss && (!foundNonLoss || visits > bestVisits))
+		{
+			foundNonLoss = true;
+			bestVisits = visits;
+			bestMove = children[i].currentMove_;
+		}
+		else if (!foundNonLoss && visits > bestVisits)
 		{
 			bestVisits = visits;
 			bestMove = children[i].currentMove_;

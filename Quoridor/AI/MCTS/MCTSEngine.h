@@ -37,11 +37,14 @@ public:
 	void SetNbCores(std::uint8_t nbCores) noexcept;
 
 private:
+	std::atomic<bool> stopSearch_{ false };
 	static std::mt19937& GetRng();
 
 	void WorkerLoop(unsigned int threadId, std::chrono::steady_clock::time_point deadline, std::stop_token stoken);
 
 	Node* Selection(Node* root, Game& localGame);
+
+	std::pair<Node*, bool> Selection1(Node* root, Game& localGame);
 
 	Node* Expansion(Node* leaf, Game& localGame, ThreadArena& arena);
 
