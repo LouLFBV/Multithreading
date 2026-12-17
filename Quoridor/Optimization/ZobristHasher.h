@@ -1,4 +1,5 @@
 #ifndef ZOBRISTHASHER_H
+#define ZOBRISHASHER_H
 #pragma once
 #include <cstdint>
 

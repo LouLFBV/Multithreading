@@ -67,26 +67,29 @@ std::uint64_t ZobristHasher::InitilializeHash(Game* game)
 	return hash;
 }
 
+// MIS EN COMMENTAIRE POUR COMPILER
 void ZobristHasher::MovePawn(Game* game, std::uint8_t from, std::uint8_t to)
 {
-	game->m_hash ^= zPawn_[game->GetCurrentPlayerId()][from] ^ zPawn_[game->GetCurrentPlayerId()][to];
-	game->m_hash ^= zSide_;
+	//game->m_hash ^= zPawn_[game->GetCurrentPlayerId()][from] ^ zPawn_[game->GetCurrentPlayerId()][to];
+	//game->m_hash ^= zSide_;
 }
 
+// MIS EN COMMENTAIRE POUR COMPILER
 void ZobristHasher::PlaceWallH(Game* game, std::uint8_t pos)
 {
 	std::uint8_t playerCurrent = game->GetCurrentPlayerId();
 	std::uint8_t nWallsLeft = game->GetWallsLeft(playerCurrent);
-	game->m_hash ^= zHWall_[pos];
-	game->m_hash ^= zWallsLeft_[playerCurrent][nWallsLeft] ^ zWallsLeft_[playerCurrent][nWallsLeft - 1];
-	game->m_hash ^= zSide_;
+	//game->m_hash ^= zHWall_[pos];
+	//game->m_hash ^= zWallsLeft_[playerCurrent][nWallsLeft] ^ zWallsLeft_[playerCurrent][nWallsLeft - 1];
+	//game->m_hash ^= zSide_;
 }
 
+// MIS EN COMMENTAIRE POUR COMPILER
 void ZobristHasher::PlaceWallV(Game* game, std::uint8_t pos)
 {
 	std::uint8_t playerCurrent = game->GetCurrentPlayerId();
 	std::uint8_t nWallsLeft = game->GetWallsLeft(playerCurrent);
-	game->m_hash ^= zVWall_[pos];
-	game->m_hash ^= zWallsLeft_[playerCurrent][nWallsLeft] ^ zWallsLeft_[playerCurrent][nWallsLeft - 1];
-	game->m_hash ^= zSide_;
+	//game->m_hash ^= zVWall_[pos];
+	//game->m_hash ^= zWallsLeft_[playerCurrent][nWallsLeft] ^ zWallsLeft_[playerCurrent][nWallsLeft - 1];
+	//game->m_hash ^= zSide_;
 }
