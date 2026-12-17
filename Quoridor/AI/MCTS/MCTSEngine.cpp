@@ -13,6 +13,25 @@ std::mt19937& MCTSEngine::GetRng()
 	return gen;
 }
 
+MCTSEngine::~MCTSEngine()
+{
+	StopWorkers();
+}
+
+void MCTSEngine::StopWorkers() noexcept
+{
+	{
+		std::lock_guard<std::mutex> lock(syncMutex_);
+		shuttingDown_ = true;
+		stopSearch_.store(true, std::memory_order_relaxed);
+	}
+	startCv_.notify_all();
+	workers_.clear(); // appelle join() sur chaque std::jthread
+
+	std::lock_guard<std::mutex> lock(syncMutex_);
+	shuttingDown_ = false;
+}
+
 void MCTSEngine::Initialize(const Game& game)
 {
 	game_ = game;
@@ -34,16 +53,41 @@ void MCTSEngine::Initialize(const Game& game)
 		root_->parent = nullptr;
 		root_->player_ = 1 - game_.GetCurrentPlayerId();
 		game_.GetCandidateMoves(root_->possibleMoves_);
-		//if (root_->possibleMoves_.empty())
-		//{
-		//	game_.GetLegalsMoves(root_->possibleMoves_);
-		//}
+	}
+}
+
+
+void MCTSEngine::SetNbCores(std::uint8_t nbCores) noexcept
+{
+	const std::uint32_t targetThreads = (nbCores > 0) ? nbCores : 4u;
+
+	// Ne recrée rien si le pool tourne déjà avec le bon nombre de threads
+	if (targetThreads == numThreads_ && workers_.size() == targetThreads && arenas_.size() == targetThreads)
+	{
+		return;
+	}
+
+	StopWorkers();
+
+	numThreads_ = targetThreads;
+	arenas_.clear();
+	arenas_.reserve(numThreads_);
+	for (std::uint32_t i = 0; i < numThreads_; ++i)
+	{
+		arenas_.push_back(std::make_unique<ThreadArena>(NB_SIMULATIONS));
+	}
+
+	// Lance le pool une seule fois (après les arènes, pour qu'elles soient prêtes)
+	workers_.reserve(numThreads_);
+	for (std::uint32_t i = 0; i < numThreads_; ++i)
+	{
+		workers_.emplace_back([this, i] { WorkerLoop(i); });
 	}
 }
 
 Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 {
-	const auto startTime = std::chrono::steady_clock::now();
+	const auto startTime = GET_CURRENT_TIME;
 	const std::uint32_t effectiveTime = (searchTime > 20) ? searchTime : 20;
 	const auto deadline = startTime + std::chrono::milliseconds(effectiveTime);
 
@@ -56,84 +100,101 @@ Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 		return root_->possibleMoves_[0];
 	}
 
+	// Réveille tous les workers pour un nouveau tour de recherche
 	{
-		std::vector<std::jthread> workers;
-		workers.reserve(numThreads_);
+		std::lock_guard<std::mutex> lock(syncMutex_);
+		currentDeadline_ = deadline;
+		stopSearch_.store(false, std::memory_order_relaxed);
+		activeWorkers_ = numThreads_;
+		++searchEpoch_;
+	}
+	startCv_.notify_all();
 
-		for (unsigned int i = 0; i < numThreads_; ++i)
-		{
-			workers.emplace_back([this, i, deadline](std::stop_token stoken)
-				{
-					WorkerLoop(i, deadline, stoken);
-				});
-		}
+	// Attend que tous les workers aient terminé avant de lire l'arbre
+	{
+		std::unique_lock<std::mutex> lock(syncMutex_);
+		doneCv_.wait(lock, [this] { return activeWorkers_ == 0; });
 	}
 
 	Move selectedMove = BestNextMove();
 	const auto timerMs = std::chrono::duration_cast<std::chrono::milliseconds>(
-		std::chrono::steady_clock::now() - startTime).count();
-	LOG_INFO("Decision Time : " + std::to_string(timerMs) + " ms | Root visits : " + std::to_string(root_->n_.load()));
+		GET_CURRENT_TIME - startTime).count();
 	return selectedMove;
 }
 
-void MCTSEngine::SetNbCores(std::uint8_t nbCores) noexcept
+void MCTSEngine::WorkerLoop(std::uint32_t threadId)
 {
-	numThreads_ = (nbCores > 0) ? nbCores : 4u;
+	std::uint64_t localEpoch = 0;
 
-	arenas_.clear();
-	arenas_.reserve(numThreads_);
-	for (unsigned int i = 0; i < numThreads_; ++i)
+	while (true)
 	{
-		arenas_.push_back(std::make_unique<ThreadArena>(NB_SIMULATIONS));
-	}
-}
-
-void MCTSEngine::WorkerLoop(unsigned int threadId, std::chrono::steady_clock::time_point deadline, std::stop_token stoken)
-{
-	ThreadArena& myArena = *arenas_[threadId];
-
-	while (!stoken.stop_requested()
-		&& !stopSearch_.load(std::memory_order_relaxed)
-		&& std::chrono::steady_clock::now() < deadline)
-	{
-		Game localGame = game_;
-		auto [node, foundImmediateWin] = Selection1(root_, localGame);
-		if (foundImmediateWin)
+		std::chrono::steady_clock::time_point deadline;
 		{
-			stopSearch_.store(true, std::memory_order_relaxed);
-			break;
+			std::unique_lock<std::mutex> lock(syncMutex_);
+			startCv_.wait(lock, [&] {
+				return shuttingDown_ || searchEpoch_ != localEpoch;
+				});
+
+			if (shuttingDown_)
+			{
+				return;
+			}
+
+			localEpoch = searchEpoch_;
+			deadline = currentDeadline_;
 		}
 
-		// Nettoie virtualLoss_ et propage l'état au parent si le nœud est déjà prouvé
-		const ProvenState selState = node->provenState_.load(std::memory_order_acquire);
-		if (selState != ProvenState::Unknown)
-		{
-			const std::uint8_t provenWinner = (selState == ProvenState::Win) ? node->player_ : (1 - node->player_);
-			ExecuteBackPropagation(node, provenWinner);
-			continue;
-		}
+		ThreadArena& myArena = *arenas_[threadId];
 
-		node = Expansion(node, localGame, myArena);
-
-		const ProvenState expState = node->provenState_.load(std::memory_order_acquire);
-		if (expState != ProvenState::Unknown)
+		while (!stopSearch_.load(std::memory_order_relaxed)
+			&& GET_CURRENT_TIME < deadline)
 		{
-			const std::uint8_t provenWinner = (expState == ProvenState::Win) ? node->player_ : (1 - node->player_);
-			ExecuteBackPropagation(node, provenWinner);
-			if (expState == ProvenState::Win && node->parent == root_)
+			Game localGame = game_;
+			auto [node, foundImmediateWin] = Selection(root_, localGame);
+			if (foundImmediateWin)
 			{
 				stopSearch_.store(true, std::memory_order_relaxed);
 				break;
 			}
-			continue;
+
+			const ProvenState selState = node->provenState_.load(std::memory_order_acquire);
+			if (selState != ProvenState::Unknown)
+			{
+				const std::uint8_t provenWinner = (selState == ProvenState::Win) ? node->player_ : (1 - node->player_);
+				ExecuteBackPropagation(node, provenWinner);
+				continue;
+			}
+
+			node = Expansion(node, localGame, myArena);
+
+			const ProvenState expState = node->provenState_.load(std::memory_order_acquire);
+			if (expState != ProvenState::Unknown)
+			{
+				const std::uint8_t provenWinner = (expState == ProvenState::Win) ? node->player_ : (1 - node->player_);
+				ExecuteBackPropagation(node, provenWinner);
+				if (expState == ProvenState::Win && node->parent == root_)
+				{
+					stopSearch_.store(true, std::memory_order_relaxed);
+					break;
+				}
+				continue;
+			}
+
+			std::uint8_t winnerId = ExecutePlayout(localGame, deadline);
+			ExecuteBackPropagation(node, winnerId);
 		}
 
-		std::uint8_t winnerId = ExecutePlayout(localGame, deadline);
-		ExecuteBackPropagation(node, winnerId);
+		{
+			std::lock_guard<std::mutex> lock(syncMutex_);
+			if (--activeWorkers_ == 0)
+			{
+				doneCv_.notify_one();
+			}
+		}
 	}
 }
 
-std::pair<Node*, bool> MCTSEngine::Selection1(Node* root, Game& localGame)
+std::pair<Node*, bool> MCTSEngine::Selection(Node* root, Game& localGame)
 {
 	Node* current = root;
 
@@ -229,10 +290,6 @@ Node* MCTSEngine::Expansion(Node* leaf, Game& localGame, ThreadArena& arena)
 		if (leaf->possibleMoves_.empty())
 		{
 			localGame.GetCandidateMoves(leaf->possibleMoves_);
-			//if (leaf->possibleMoves_.empty())
-			//{
-			//	localGame.GetLegalsMoves(leaf->possibleMoves_);
-			//}
 		}
 
 		size_t count = leaf->possibleMoves_.size();
@@ -300,7 +357,7 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clo
 
 	while (!localGame.IsGameOver() && depth < MAX_MOVE)
 	{
-		if ((depth & 3) == 0 && std::chrono::steady_clock::now() >= deadline)
+		if ((depth & 3) == 0 && GET_CURRENT_TIME >= deadline)
 		{
 			break;
 		}

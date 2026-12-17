@@ -90,83 +90,61 @@ class Game
 public:
 	Game() = default;
 
+
 	[[nodiscard]] const std::array<Cell, 2> GetPlayers() const noexcept { return m_players; }
+	void GetCandidateMoves(std::vector<Move>& moves);
+	void GetLegalsPawnMoves(std::vector<Move>& moves) const;
+	[[nodiscard]] std::uint8_t GetWallsLeft(std::uint8_t playerId) const noexcept { return m_wallsLeft[playerId]; }
+	[[nodiscard]] std::uint8_t inline GetCurrentPlayerId() const noexcept { return m_currentPlayerId; }
 
 	[[nodiscard]] bool HasPlayerWon(std::uint8_t playerId) const noexcept { return playerId == 0 ? m_players[0].GetY() == 8 : m_players[1].GetY() == 0; }
 
 	[[nodiscard]] bool inline IsGameOver() const noexcept { return HasPlayerWon(0) || HasPlayerWon(1); }
-
-	[[nodiscard]] bool IsValid(Move candidateMove) const noexcept;
-	[[nodiscard]] bool inline IsValidPawn(std::uint8_t positionIndex) const noexcept { return !HasPawn(positionIndex);	}
-	// Verifie si le mur peut être pausé et s'il ne bloque personne
+	[[nodiscard]] bool inline IsValidPawn(std::uint8_t positionIndex) const noexcept { return !HasPawn(positionIndex); }
 	[[nodiscard]] bool IsValidWall(Move moveWall) const noexcept;
-
-	[[nodiscard]] std::uint8_t inline GetCurrentPlayerId() const noexcept { return m_currentPlayerId; }
 
 	[[nodiscard]] bool UseWall(Move wallMove, std::uint8_t playerId) noexcept;
 	[[nodiscard]] bool UseWall(Move wallMove) noexcept;
-	// Verifie si on peut placer le mur sans bloquer le chemin d'un des deux joueurs
 	[[nodiscard]] bool WallCanBePlacable(Move wallMove) const noexcept;
-
-	[[nodiscard]] bool PlayerCanUseWall(std::uint8_t playerId) const noexcept;
-
-	bool MakeMove(Move newMove) noexcept;
-
-	//[[nodiscard]] std::vector<Move> GetLegalsMoves(); 
-	//void GetLegalsMoves(std::vector<Move>& moves);
-	void GetCandidateMoves(std::vector<Move>& moves);
-	void GetLegalsPawnMoves(std::vector<Move>& moves) const;
-	std::uint8_t GetWallsLeft(std::uint8_t playerId) const noexcept { return m_wallsLeft[playerId]; }
+	[[nodiscard]] inline bool PlayerCanUseWall(std::uint8_t playerId) const noexcept { return !(m_wallsLeft[playerId] <= 0); }
 
 	bool TryPlayRandomCuttingWall(std::uint64_t cutH, std::uint64_t cutV, std::mt19937& range) noexcept;
-
 	PathAnalysis AnalyzePlayerPath(std::uint8_t playerIndex) const noexcept;
+	bool MakeMove(Move newMove) noexcept;
 
 	std::uint64_t m_hWallsPosition = 0;
 	std::uint64_t m_vWallsPosition = 0;
 	std::uint64_t m_hash = ZobristSingleton().InitilializeHash(this);
 
 private:
-
-	void GetLegalsWallsMoves(std::vector<Move>& moves);
-
-	[[nodiscard]] inline bool CanPlaceHWall(std::uint8_t wallPosition) const noexcept
-	{
-		return !((m_hWallsPosition & m_hOverlap[wallPosition]) || HasVWall(wallPosition));
-	}
-
-	[[nodiscard]] inline bool CanPlaceVWall(std::uint8_t wallPosition) const noexcept
-	{
-		return !((m_vWallsPosition & m_vOverlap[wallPosition]) || HasHWall(wallPosition));
-	}
-
-	[[nodiscard]] bool HasPath(std::uint8_t playerIndex) const noexcept;
-
-
-	[[nodiscard]] bool HasHWall(std::uint8_t bitIndex) const noexcept;
-	[[nodiscard]] bool HasVWall(std::uint8_t bitIndex) const noexcept;
-	[[nodiscard]] bool HasPawn(std::uint8_t positionIndex) const noexcept;
-
-	[[nodiscard]] bool IsBlocked(std::uint8_t position, EDirection direction) const noexcept;
-
 	static constexpr std::array<DirOffset, 4> m_directions = { {
-		{EDirection::Down, 9},
-		{EDirection::Left, -1},
-		{EDirection::Right, 1},
-		{EDirection::Top, -9}
+		{ EDirection::Down, 9 },
+		{ EDirection::Left, -1 },
+		{ EDirection::Right, 1 },
+		{ EDirection::Top, -9 }
 	} };
-
-	std::array<Cell, 2> m_players{ { { 4, 0 },{ 4, 8 } } }; // peut être un uint8_t _pawn[2]
-
-	std::array<std::uint8_t, 2> m_wallsLeft{ 10, 10 }; // peut être un uint8_t _pawn[2]
-
-
-	
-
 	static constexpr std::array<std::uint64_t, 64> m_hOverlap = GameHelpers::BuildHOverlap();
 	static constexpr std::array<std::uint64_t, 64> m_vOverlap = GameHelpers::BuildVOverlap();
 
+
+	void GetLegalsWallsMoves(std::vector<Move>& moves);
+
+	[[nodiscard]] inline bool CanPlaceHWall(std::uint8_t wallPosition) const noexcept {	return !((m_hWallsPosition & m_hOverlap[wallPosition]) || HasVWall(wallPosition)); }
+	[[nodiscard]] inline bool CanPlaceVWall(std::uint8_t wallPosition) const noexcept {	return !((m_vWallsPosition & m_vOverlap[wallPosition]) || HasHWall(wallPosition)); }
+
+
+	[[nodiscard]] inline bool HasHWall(std::uint8_t bitIndex) const noexcept { return (m_hWallsPosition & (1ULL << bitIndex)) != 0; }
+	[[nodiscard]] inline bool HasVWall(std::uint8_t bitIndex) const noexcept { return (m_vWallsPosition & (1ULL << bitIndex)) != 0; }
+	[[nodiscard]] inline bool HasPawn(std::uint8_t positionIndex) const noexcept { return positionIndex == m_players[0].GetIndexPosition() || positionIndex == m_players[1].GetIndexPosition(); }
+	[[nodiscard]] bool HasPath(std::uint8_t playerIndex) const noexcept;
+
+	[[nodiscard]] bool IsBlocked(std::uint8_t position, EDirection direction) const noexcept;
+
+	
 	std::uint8_t m_currentPlayerId = 0;
+
+	std::array<Cell, 2> m_players{  Cell( 4, 0 ),Cell( 4, 8 ) }; 
+	std::array<std::uint8_t, 2> m_wallsLeft{ 10, 10 }; 
 };
 
 #endif
