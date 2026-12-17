@@ -89,8 +89,9 @@ class Game
 public:
 	Game() = default;
 
+	[[nodiscard]] const std::array<Cell, 2> GetPlayers() const noexcept { return m_players; }
 
-	[[nodiscard]] bool HasPlayerWon(std::uint8_t playerId) const noexcept { return playerId == 0 ? m_players[0].GetY() == 8 : m_players[1].GetY() == 0; };
+	[[nodiscard]] bool HasPlayerWon(std::uint8_t playerId) const noexcept { return playerId == 0 ? m_players[0].GetY() == 8 : m_players[1].GetY() == 0; }
 
 	[[nodiscard]] bool inline IsGameOver() const noexcept { return HasPlayerWon(0) || HasPlayerWon(1); }
 
