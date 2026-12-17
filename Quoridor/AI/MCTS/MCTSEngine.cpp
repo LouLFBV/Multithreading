@@ -43,7 +43,7 @@ void MCTSEngine::Initialize(const Game& game)
 
 Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 {
-	const auto startTime = std::chrono::steady_clock::now();
+	const auto startTime = GET_CURRENT_TIME;
 	const std::uint32_t effectiveTime = (searchTime > 20) ? searchTime : 20;
 	const auto deadline = startTime + std::chrono::milliseconds(effectiveTime);
 
@@ -67,12 +67,27 @@ Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 					WorkerLoop(i, deadline, stoken);
 				});
 		}
+		// Bloque jusqu'à la fin réelle des threads (deadline ou stopSearch_)
+		// AVANT que ~jthread() n'appelle request_stop()
+		for (auto& w : workers)
+		{
+			if (w.joinable())
+			{
+				w.join();
+			}
+		}
 	}
 
 	Move selectedMove = BestNextMove();
 	const auto timerMs = std::chrono::duration_cast<std::chrono::milliseconds>(
-		std::chrono::steady_clock::now() - startTime).count();
-	LOG_INFO("Decision Time : " + std::to_string(timerMs) + " ms | Root visits : " + std::to_string(root_->n_.load()));
+		GET_CURRENT_TIME - startTime).count();
+	//LOG_INFO("Decision Time : " + std::to_string(timerMs) + " ms | Root visits : " + std::to_string(root_->n_.load()));
+
+	LOG_INFO("t=" + std::to_string(timerMs) + "/" + std::to_string(effectiveTime)
+		+ "ms | visits=" + std::to_string(root_->n_.load())
+		+ " | moves=" + std::to_string(root_->possibleMoves_.size())
+		+ " | stop=" + std::to_string(stopSearch_.load()));
+
 	return selectedMove;
 }
 
@@ -91,11 +106,12 @@ void MCTSEngine::SetNbCores(std::uint8_t nbCores) noexcept
 void MCTSEngine::WorkerLoop(unsigned int threadId, std::chrono::steady_clock::time_point deadline, std::stop_token stoken)
 {
 	ThreadArena& myArena = *arenas_[threadId];
-
+	std::uint32_t iters = 0;
 	while (!stoken.stop_requested()
 		&& !stopSearch_.load(std::memory_order_relaxed)
-		&& std::chrono::steady_clock::now() < deadline)
+		&& GET_CURRENT_TIME < deadline)
 	{
+		++iters;
 		Game localGame = game_;
 		auto [node, foundImmediateWin] = Selection1(root_, localGame);
 		if (foundImmediateWin)
@@ -130,6 +146,15 @@ void MCTSEngine::WorkerLoop(unsigned int threadId, std::chrono::steady_clock::ti
 
 		std::uint8_t winnerId = ExecutePlayout(localGame, deadline);
 		ExecuteBackPropagation(node, winnerId);
+	}
+	if (threadId == 0)
+	{
+		const auto remMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+			deadline - GET_CURRENT_TIME).count();
+		LOG_INFO("W0 exit | iters=" + std::to_string(iters)
+			+ " | rem=" + std::to_string(remMs) + "ms"
+			+ " | stoken=" + std::to_string(stoken.stop_requested())
+			+ " | stop=" + std::to_string(stopSearch_.load()));
 	}
 }
 
@@ -300,7 +325,7 @@ std::uint8_t MCTSEngine::ExecutePlayout(Game& localGame, std::chrono::steady_clo
 
 	while (!localGame.IsGameOver() && depth < MAX_MOVE)
 	{
-		if ((depth & 3) == 0 && std::chrono::steady_clock::now() >= deadline)
+		if ((depth & 3) == 0 && GET_CURRENT_TIME >= deadline)
 		{
 			break;
 		}

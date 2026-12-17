@@ -39,18 +39,18 @@ void AIController::OnOpponentMove(Move oppMove)
 
 const Move AIController::Analyze()
 {
-	const auto turnStart = std::chrono::steady_clock::now();
+	const auto turnStart = GET_CURRENT_TIME;
 
 	// Gère m_aiBudget == 0 (défaut 1s), en secondes (1 -> 1000 ms), ou déjà en ms (>= 100)
 	const std::uint32_t budgetVal = (m_aiBudget > 0u) ? m_aiBudget : 1u;
 	const std::uint32_t rawBudgetMs = (budgetVal >= 100u) ? budgetVal : (budgetVal * 1000u);
-	const std::uint32_t safeBudgetMs = (rawBudgetMs > 150u) ? (rawBudgetMs - 150u) : 50u;
+	const std::uint32_t safeBudgetMs = (rawBudgetMs > 50u) ? (rawBudgetMs - 50u) : 50u;
 
 	m_aiMCTS.Initialize(m_firstGame);
 
 	const auto initElapsedMs = static_cast<std::uint32_t>(
 		std::chrono::duration_cast<std::chrono::milliseconds>(
-			std::chrono::steady_clock::now() - turnStart).count());
+			GET_CURRENT_TIME - turnStart).count());
 	const std::uint32_t remainingBudgetMs = (safeBudgetMs > initElapsedMs) ? (safeBudgetMs - initElapsedMs) : 5u;
 
 	return m_aiMCTS.MCTSSearch(remainingBudgetMs);
