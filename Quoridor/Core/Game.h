@@ -10,6 +10,7 @@
 
 #include "Core/Cell.h"
 #include "Core/Move.h"
+#include "Optimization/ZobristHasher.h"
 
 enum class EDirection : std::uint8_t
 {
@@ -123,6 +124,7 @@ public:
 
 	std::uint64_t m_hWallsPosition = 0;
 	std::uint64_t m_vWallsPosition = 0;
+	std::uint64_t m_hash = ZobristSingleton().InitilializeHash(this);
 
 private:
 

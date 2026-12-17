@@ -2,6 +2,7 @@
 #include "Utils/Timer.h"
 #include "Utils/Logger.h"
 
+
 #include <utility>
 
 
@@ -19,10 +20,12 @@ bool Game::UseWall(Move wallMove) noexcept
 		std::uint64_t mask = 1ULL << wallMove.GetPosition();
 		if (wallMove.GetMoveType() == EMoveType::VerticalWall)
 		{
+			ZobristSingleton().PlaceWallV(this, wallMove.GetPosition());
 			m_vWallsPosition |= mask;
 		}
 		else
 		{
+			ZobristSingleton().PlaceWallH(this, wallMove.GetPosition());
 			m_hWallsPosition |= mask;
 		}
 		return true;
@@ -81,6 +84,8 @@ bool Game::MakeMove(Move newMove) noexcept
 {
 	if (newMove.GetMoveType() == EMoveType::MovePawn)
 	{
+		ZobristSingleton().MovePawn(this, m_players[m_currentPlayerId].GetIndexPosition(), newMove.GetPosition());
+		
 		m_players[m_currentPlayerId].SetPosition(newMove.GetPosition());
 	}
 	else
