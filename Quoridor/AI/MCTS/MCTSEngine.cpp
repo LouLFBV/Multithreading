@@ -59,7 +59,7 @@ void MCTSEngine::Initialize(const Game& game)
 
 void MCTSEngine::SetNbCores(std::uint8_t nbCores) noexcept
 {
-	const unsigned int targetThreads = (nbCores > 0) ? nbCores : 4u;
+	const std::uint32_t targetThreads = (nbCores > 0) ? nbCores : 4u;
 
 	// Ne recrée rien si le pool tourne déjà avec le bon nombre de threads
 	if (targetThreads == numThreads_ && workers_.size() == targetThreads && arenas_.size() == targetThreads)
@@ -72,14 +72,14 @@ void MCTSEngine::SetNbCores(std::uint8_t nbCores) noexcept
 	numThreads_ = targetThreads;
 	arenas_.clear();
 	arenas_.reserve(numThreads_);
-	for (unsigned int i = 0; i < numThreads_; ++i)
+	for (std::uint32_t i = 0; i < numThreads_; ++i)
 	{
 		arenas_.push_back(std::make_unique<ThreadArena>(NB_SIMULATIONS));
 	}
 
 	// Lance le pool une seule fois (après les arènes, pour qu'elles soient prêtes)
 	workers_.reserve(numThreads_);
-	for (unsigned int i = 0; i < numThreads_; ++i)
+	for (std::uint32_t i = 0; i < numThreads_; ++i)
 	{
 		workers_.emplace_back([this, i] { WorkerLoop(i); });
 	}
@@ -122,7 +122,7 @@ Move MCTSEngine::MCTSSearch(std::uint32_t searchTime)
 	return selectedMove;
 }
 
-void MCTSEngine::WorkerLoop(unsigned int threadId)
+void MCTSEngine::WorkerLoop(std::uint32_t threadId)
 {
 	std::uint64_t localEpoch = 0;
 
