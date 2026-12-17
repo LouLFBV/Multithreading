@@ -55,7 +55,6 @@ private:
 	void WorkerLoop(unsigned int threadId);
 	static std::mt19937& GetRng();
 
-	//void WorkerLoop(unsigned int threadId, std::chrono::steady_clock::time_point deadline, std::stop_token stoken);
 
 
 	std::pair<Node*, bool> Selection(Node* root, Game& localGame);

@@ -141,7 +141,7 @@ private:
 	
 	std::uint8_t m_currentPlayerId = 0;
 
-	std::array<Cell, 2> m_players{ { { 4, 0 },{ 4, 8 } } }; 
+	std::array<Cell, 2> m_players{  Cell( 4, 0 ),Cell( 4, 8 ) }; 
 	std::array<std::uint8_t, 2> m_wallsLeft{ 10, 10 }; 
 };
 

@@ -190,12 +190,18 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 		{
 			if (type == EMoveType::HorizontalWall)
 			{
-				if (!CanPlaceHWall(pos)) return;
+				if (!CanPlaceHWall(pos))
+				{
+					return;
+				}
 				m_hWallsPosition |= mask;
 			}
 			else
 			{
-				if (!CanPlaceVWall(pos)) return;
+				if (!CanPlaceVWall(pos))
+				{
+					return;
+				}
 				m_vWallsPosition |= mask;
 			}
 
@@ -224,24 +230,46 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 				}
 			}
 
-			if (type == EMoveType::HorizontalWall) m_hWallsPosition &= ~mask;
-			else m_vWallsPosition &= ~mask;
+			if (type == EMoveType::HorizontalWall)
+			{
+				m_hWallsPosition &= ~mask;
+			}
+			else
+			{
+				m_vWallsPosition &= ~mask;
+			}
 
-			if (!valid) return;
+
+			if (!valid)
+			{
+				return;
+			}
 
 			const int netGain = oppGain - myGain;
-			if (netGain < 1) return;
+			if (netGain < 1)
+			{
+				return;
+			}
 
 			const std::uint8_t x = pos % 8;
 			const std::uint8_t y = pos / 8;
 
 			int score = netGain * 100;
-			if ((touchMask & mask) != 0) score += 15;   // prolonge un mur existant
-			if ((borderMask & mask) != 0) score += 10;  // s'appuie sur le bord
+			if ((touchMask & mask) != 0)
+			{
+				score += 15;   // prolonge un mur existant
+			}
+			if ((borderMask & mask) != 0)
+			{
+				score += 10;  // s'appuie sur le bord
+			}
 
 			const int dx = static_cast<int>(x) - oppX;
 			const int dy = static_cast<int>(y) - oppY;
-			if (dx >= -2 && dx <= 1 && dy >= -2 && dy <= 1) score += 10; // proche du pion adverse
+			if (dx >= -2 && dx <= 1 && dy >= -2 && dy <= 1)
+			{
+				score += 10; // proche du pion adverse
+			}
 
 			if (wallCount < scoredWalls.size())
 			{
@@ -486,7 +514,7 @@ void Game::GetLegalsWallsMoves(std::vector<Move>& moves)
 
 bool Game::IsBlocked(std::uint8_t position, EDirection direction) const noexcept
 {
-	Cell cellPosition = { position };
+	Cell cellPosition(position);
 	const std::uint8_t x = cellPosition.GetX();
 	const std::uint8_t y = cellPosition.GetY();
 
