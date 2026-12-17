@@ -1,11 +1,14 @@
 #include "Communication/ProtocolParser.h"
 #include "Application/AIController.h"
 #include "Utils/Logger.h"
+#include "Optimization/ZobristHasher.h"
 
 #include <exception>
 
 int main()
 {
+	ZobristSingleton();
+
 	try
 	{
 		// Obligatoire : new car ~ProtocolParser() appelle delete m_aiController
