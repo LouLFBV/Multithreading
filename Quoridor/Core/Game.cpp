@@ -95,21 +95,130 @@ bool Game::MakeMove(Move newMove) noexcept
 	return true;
 }
 
-std::vector<Move> Game::GetLegalsMoves()
-{
-	std::vector<Move> legalsMoves;
+//std::vector<Move> Game::GetLegalsMoves()
+//{
+//	std::vector<Move> legalsMoves;
+//
+//	GetLegalsMoves(legalsMoves);
+//
+//	return legalsMoves;
+//}
+//
+//void Game::GetLegalsMoves(std::vector<Move>& moves)
+//{
+//	moves.clear();
+//	GetLegalsPawnMoves(moves);
+//	GetLegalsWallsMoves(moves);
+//}
 
-	GetLegalsMoves(legalsMoves);
-
-	return legalsMoves;
-}
-
-void Game::GetLegalsMoves(std::vector<Move>& moves)
-{
-	moves.clear();
-	GetLegalsPawnMoves(moves);
-	GetLegalsWallsMoves(moves);
-}
+//void Game::GetCandidateMoves(std::vector<Move>& moves)
+//{
+//	moves.clear();
+//
+//	const std::uint8_t myId = m_currentPlayerId;
+//	const std::uint8_t oppId = 1 - m_currentPlayerId;
+//
+//	const PathAnalysis myPath = AnalyzePlayerPath(myId);
+//	const PathAnalysis oppPath = AnalyzePlayerPath(oppId);
+//
+//	GetLegalsPawnMoves(moves);
+//	if (moves.size() > 1)
+//	{
+//		std::array<int, 5> pawnDist{};
+//		for (std::size_t i = 0; i < moves.size(); ++i)
+//		{
+//			Game copy = *this;
+//			copy.m_players[myId].SetPosition(moves[i].GetPosition());
+//			pawnDist[i] = copy.AnalyzePlayerPath(myId).distance;
+//		}
+//
+//		// Place le coup de pion qui réduit le plus la distance en moves[0]
+//		for (std::size_t i = 0; i < moves.size() - 1; ++i)
+//		{
+//			std::size_t best = i;
+//			for (std::size_t j = i + 1; j < moves.size(); ++j)
+//			{
+//				if (pawnDist[j] < pawnDist[best]) best = j;
+//			}
+//			if (best != i)
+//			{
+//				std::swap(moves[i], moves[best]);
+//				std::swap(pawnDist[i], pawnDist[best]);
+//			}
+//		}
+//
+//		// Élimine les coups de pion qui reculent (distance strictement supérieure à la position actuelle)
+//		while (moves.size() > 1 && pawnDist[moves.size() - 1] > static_cast<int>(myPath.distance))
+//		{
+//			moves.pop_back();
+//		}
+//	}
+//	
+//	if (!PlayerCanUseWall(myId))
+//	{
+//		return;
+//	}
+//
+//	const std::size_t wallStartIdx = moves.size();
+//
+//	for (std::uint8_t position = 0; position < 64; ++position)
+//	{
+//		const std::uint64_t mask = 1ULL << position;
+//		const std::uint8_t x = position % 8;
+//		const std::uint8_t y = position / 8;
+//
+//		if ((oppPath.cutH & mask) != 0 && CanPlaceHWall(position))
+//		{
+//			m_hWallsPosition |= mask;
+//			const PathAnalysis newMe = AnalyzePlayerPath(myId);
+//			const PathAnalysis newOpp = AnalyzePlayerPath(oppId);
+//			m_hWallsPosition &= ~mask;
+//
+//			if (newMe.hasPath && newOpp.hasPath)
+//			{
+//				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
+//				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
+//
+//				if (oppGain >= 1 && myGain <= 0)
+//				{
+//					if (oppGain >= 2)
+//					{
+//						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::HorizontalWall, x, y });
+//					}
+//					else
+//					{
+//						moves.emplace_back(EMoveType::HorizontalWall, x, y);
+//					}
+//				}
+//			}
+//		}
+//		if ((oppPath.cutV & mask) != 0 && CanPlaceVWall(position))
+//		{
+//			m_vWallsPosition |= mask;
+//			const PathAnalysis newMe = AnalyzePlayerPath(myId);
+//			const PathAnalysis newOpp = AnalyzePlayerPath(oppId);
+//			m_vWallsPosition &= ~mask;
+//
+//			if (newMe.hasPath && newOpp.hasPath)
+//			{
+//				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
+//				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
+//
+//				if (oppGain >= 1 && myGain <= 0)
+//				{
+//					if (oppGain >= 2)
+//					{
+//						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::VerticalWall, x, y });
+//					}
+//					else
+//					{
+//						moves.emplace_back(EMoveType::VerticalWall, x, y);
+//					}
+//				}
+//			}
+//		}
+//	}
+//}
 
 void Game::GetCandidateMoves(std::vector<Move>& moves)
 {
@@ -120,25 +229,31 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 
 	const PathAnalysis myPath = AnalyzePlayerPath(myId);
 	const PathAnalysis oppPath = AnalyzePlayerPath(oppId);
+	const bool oppHasWalls = PlayerCanUseWall(oppId);
 
 	GetLegalsPawnMoves(moves);
-	if (moves.size() > 1)
+	if (!moves.empty())
 	{
 		std::array<int, 5> pawnDist{};
+		const std::uint8_t savedPos = m_players[myId].GetIndexPosition();
+
 		for (std::size_t i = 0; i < moves.size(); ++i)
 		{
-			Game copy = *this;
-			copy.m_players[myId].SetPosition(moves[i].GetPosition());
-			pawnDist[i] = copy.AnalyzePlayerPath(myId).distance;
+			m_players[myId].SetPosition(moves[i].GetPosition());
+			pawnDist[i] = static_cast<int>(AnalyzePlayerPath(myId).distance);
 		}
+		m_players[myId].SetPosition(savedPos);
 
-		// Place le coup de pion qui réduit le plus la distance en moves[0]
-		for (std::size_t i = 0; i < moves.size() - 1; ++i)
+		// Place le meilleur coup de pion en moves[0]
+		for (std::size_t i = 0; i + 1 < moves.size(); ++i)
 		{
 			std::size_t best = i;
 			for (std::size_t j = i + 1; j < moves.size(); ++j)
 			{
-				if (pawnDist[j] < pawnDist[best]) best = j;
+				if (pawnDist[j] < pawnDist[best])
+				{
+					best = j;
+				}
 			}
 			if (best != i)
 			{
@@ -147,67 +262,165 @@ void Game::GetCandidateMoves(std::vector<Move>& moves)
 			}
 		}
 
-		// Élimine les coups de pion qui reculent (distance strictement supérieure à la position actuelle)
-		while (moves.size() > 1 && pawnDist[moves.size() - 1] > static_cast<int>(myPath.distance))
+		const int bestPawnDist = pawnDist[0];
+
+		// Victoire immédiate en 1 coup : inutile d'évaluer le moindre mur
+		if (bestPawnDist == 0)
+		{
+			moves.resize(1);
+			return;
+		}
+
+		// Si l'adversaire n'a plus de murs, il ne peut plus créer de détour :
+		// ne conserver que les coups de pion qui minimisent la distance
+		const int maxAllowedDist = oppHasWalls ? static_cast<int>(myPath.distance) : bestPawnDist;
+		while (moves.size() > 1 && pawnDist[moves.size() - 1] > maxAllowedDist)
 		{
 			moves.pop_back();
 		}
 	}
-	
+
 	if (!PlayerCanUseWall(myId))
 	{
 		return;
 	}
 
-	const std::size_t wallStartIdx = moves.size();
+	const std::uint64_t h = m_hWallsPosition;
+	const std::uint64_t v = m_vWallsPosition;
 
-	for (std::uint8_t position = 0; position < 64; ++position)
+	static constexpr std::uint64_t NOT_COL0 = 0xFEFEFEFEFEFEFEFEULL;
+	static constexpr std::uint64_t NOT_COL7 = 0x7F7F7F7F7F7F7F7FULL;
+	static constexpr std::uint64_t NOT_COL01 = 0xFCFCFCFCFCFCFCFCULL;
+	static constexpr std::uint64_t NOT_COL67 = 0x3F3F3F3F3F3F3F3FULL;
+	static constexpr std::uint64_t BORDER_H = 0x8181818181818181ULL; // x == 0 ou x == 7
+	static constexpr std::uint64_t BORDER_V = 0xFF000000000000FFULL; // y == 0 ou y == 7
+
+	// Murs prolongeant ou formant un L/T avec un mur déjà posé
+	const std::uint64_t vCols = v | ((v << 1) & NOT_COL0) | ((v >> 1) & NOT_COL7);
+	const std::uint64_t touchH = ((h << 2) & NOT_COL01) | ((h >> 2) & NOT_COL67)
+		| vCols | (vCols << 8) | (vCols >> 8);
+
+	const std::uint64_t hRows = h | (h << 8) | (h >> 8);
+	const std::uint64_t touchV = (v << 16) | (v >> 16)
+		| hRows | ((hRows << 1) & NOT_COL0) | ((hRows >> 1) & NOT_COL7);
+
+	const std::uint8_t oppPos = m_players[oppId].GetIndexPosition();
+	const int oppX = oppPos % 9;
+	const int oppY = oppPos / 9;
+
+	struct ScoredWall
 	{
-		const std::uint64_t mask = 1ULL << position;
-		const std::uint8_t x = position % 8;
-		const std::uint8_t y = position / 8;
+		Move move{};
+		int score = 0;
+		int netGain = 0;
+	};
+	std::array<ScoredWall, 128> scoredWalls{};
+	std::size_t wallCount = 0;
 
-		if ((oppPath.cutH & mask) != 0 && CanPlaceHWall(position))
+	auto evaluateWall = [&](EMoveType type, std::uint8_t pos, std::uint64_t mask,
+		std::uint64_t myCut, std::uint64_t touchMask, std::uint64_t borderMask)
 		{
-			m_hWallsPosition |= mask;
-			const PathAnalysis newMe = AnalyzePlayerPath(myId);
-			const PathAnalysis newOpp = AnalyzePlayerPath(oppId);
-			m_hWallsPosition &= ~mask;
-
-			if (newMe.hasPath && newOpp.hasPath)
+			if (type == EMoveType::HorizontalWall)
 			{
-				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
-				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
+				if (!CanPlaceHWall(pos)) return;
+				m_hWallsPosition |= mask;
+			}
+			else
+			{
+				if (!CanPlaceVWall(pos)) return;
+				m_vWallsPosition |= mask;
+			}
 
-				if (oppGain >= 1 && myGain <= 0)
+			// 1er BFS sur l'adversaire : sortie rapide si oppGain < 1
+			const PathAnalysis newOpp = AnalyzePlayerPath(oppId);
+			bool valid = newOpp.hasPath;
+			int oppGain = 0;
+			int myGain = 0;
+
+			if (valid)
+			{
+				oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
+				if (oppGain >= 1)
 				{
-					if (oppGain >= 2)
-						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::HorizontalWall, x, y });
-					else
-						moves.emplace_back(EMoveType::HorizontalWall, x, y);
+					// 2e BFS uniquement si le mur coupe aussi notre propre plus court chemin
+					if ((myCut & mask) != 0)
+					{
+						const PathAnalysis newMe = AnalyzePlayerPath(myId);
+						valid = newMe.hasPath;
+						myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
+					}
 				}
+				else
+				{
+					valid = false;
+				}
+			}
+
+			if (type == EMoveType::HorizontalWall) m_hWallsPosition &= ~mask;
+			else m_vWallsPosition &= ~mask;
+
+			if (!valid) return;
+
+			const int netGain = oppGain - myGain;
+			if (netGain < 1) return;
+
+			const std::uint8_t x = pos % 8;
+			const std::uint8_t y = pos / 8;
+
+			int score = netGain * 100;
+			if ((touchMask & mask) != 0) score += 15;   // prolonge un mur existant
+			if ((borderMask & mask) != 0) score += 10;  // s'appuie sur le bord
+
+			const int dx = static_cast<int>(x) - oppX;
+			const int dy = static_cast<int>(y) - oppY;
+			if (dx >= -2 && dx <= 1 && dy >= -2 && dy <= 1) score += 10; // proche du pion adverse
+
+			if (wallCount < scoredWalls.size())
+			{
+				scoredWalls[wallCount++] = ScoredWall{ Move{ type, x, y }, score, netGain };
+			}
+		};
+
+	std::uint64_t hBits = oppPath.cutH;
+	while (hBits != 0)
+	{
+		const std::uint8_t pos = static_cast<std::uint8_t>(std::countr_zero(hBits));
+		hBits &= (hBits - 1);
+		evaluateWall(EMoveType::HorizontalWall, pos, 1ULL << pos, myPath.cutH, touchH, BORDER_H);
+	}
+
+	std::uint64_t vBits = oppPath.cutV;
+	while (vBits != 0)
+	{
+		const std::uint8_t pos = static_cast<std::uint8_t>(std::countr_zero(vBits));
+		vBits &= (vBits - 1);
+		evaluateWall(EMoveType::VerticalWall, pos, 1ULL << pos, myPath.cutV, touchV, BORDER_V);
+	}
+
+	// Tri décroissant par score
+	for (std::size_t i = 0; i + 1 < wallCount; ++i)
+	{
+		std::size_t best = i;
+		for (std::size_t j = i + 1; j < wallCount; ++j)
+		{
+			if (scoredWalls[j].score > scoredWalls[best].score)
+			{
+				best = j;
 			}
 		}
-		if ((oppPath.cutV & mask) != 0 && CanPlaceVWall(position))
+		if (best != i)
 		{
-			m_vWallsPosition |= mask;
-			const PathAnalysis newMe = AnalyzePlayerPath(myId);
-			const PathAnalysis newOpp = AnalyzePlayerPath(oppId);
-			m_vWallsPosition &= ~mask;
+			std::swap(scoredWalls[i], scoredWalls[best]);
+		}
+	}
 
-			if (newMe.hasPath && newOpp.hasPath)
-			{
-				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
-				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
-
-				if (oppGain >= 1 && myGain <= 0)
-				{
-					if (oppGain >= 2)
-						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::VerticalWall, x, y });
-					else
-						moves.emplace_back(EMoveType::VerticalWall, x, y);
-				}
-			}
+	// Garde toujours tous les murs à gain net >= 2, et plafonne le reste à 12 murs max
+	static constexpr std::size_t MAX_WALLS = 12;
+	for (std::size_t i = 0; i < wallCount; ++i)
+	{
+		if (i < MAX_WALLS || scoredWalls[i].netGain >= 2)
+		{
+			moves.push_back(scoredWalls[i].move);
 		}
 	}
 }
@@ -549,7 +762,7 @@ bool Game::HasPath(std::uint8_t playerIndex) const noexcept
 		return true;
 	}
 
-	std::array<bool, 81> visited{}; // remplacer par un uint128_t ou bitset
+	std::array<bool, 81> visited{}; // remplacer par un bitset
 	std::array<std::uint8_t, 81> queue{};
 	std::uint8_t head = 0;
 	std::uint8_t tail = 0;
