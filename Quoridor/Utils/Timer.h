@@ -19,6 +19,7 @@ public:
 
 	[[nodiscard]] static double GetElapsedSeconds() noexcept;
 	[[nodiscard]] static std::uint64_t GetElapsedMilliseconds() noexcept;
+	[[nodiscard]] static float GetElapsedMillisecondsF() noexcept;
 	[[nodiscard]] static inline Clock::time_point GetCurrentTime() noexcept { return Clock::now(); }
 
 	[[nodiscard]] static bool HaveExpired(const uint32_t budgetMs) noexcept;
