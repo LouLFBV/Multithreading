@@ -16,6 +16,8 @@ struct Move
 {
 public:
 	[[nodiscard]] Move() = default;
+
+
 	[[nodiscard]] Move(EMoveType moveType, std::uint8_t x, std::uint8_t y) noexcept;
 	[[nodiscard]] Move(EMoveType moveType, std::uint8_t positionIndex) noexcept;
 

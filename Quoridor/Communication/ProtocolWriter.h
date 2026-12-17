@@ -5,6 +5,7 @@
 
 #include "Core/Move.h"
 
+// CLASSE D'ÉCRITURE, À UTILISER AVEC SA MACRO !
 class ProtocolWriter
 {
 public:

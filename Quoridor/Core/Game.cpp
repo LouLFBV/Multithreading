@@ -67,15 +67,7 @@ bool Game::UseWall(Move wallMove, std::uint8_t playerId) noexcept
 	return false;
 }
 
-bool Game::PlayerCanUseWall(std::uint8_t playerId) const noexcept
-{
-	if (m_wallsLeft[playerId] <= 0)
-	{
-		//LOG_WARNING("Impossible de placer un mur, tous les murs ont été placés !");
-		return false;
-	}
-	return true;
-}
+
 
 bool Game::MakeMove(Move newMove) noexcept
 {
@@ -95,130 +87,6 @@ bool Game::MakeMove(Move newMove) noexcept
 	return true;
 }
 
-//std::vector<Move> Game::GetLegalsMoves()
-//{
-//	std::vector<Move> legalsMoves;
-//
-//	GetLegalsMoves(legalsMoves);
-//
-//	return legalsMoves;
-//}
-//
-//void Game::GetLegalsMoves(std::vector<Move>& moves)
-//{
-//	moves.clear();
-//	GetLegalsPawnMoves(moves);
-//	GetLegalsWallsMoves(moves);
-//}
-
-//void Game::GetCandidateMoves(std::vector<Move>& moves)
-//{
-//	moves.clear();
-//
-//	const std::uint8_t myId = m_currentPlayerId;
-//	const std::uint8_t oppId = 1 - m_currentPlayerId;
-//
-//	const PathAnalysis myPath = AnalyzePlayerPath(myId);
-//	const PathAnalysis oppPath = AnalyzePlayerPath(oppId);
-//
-//	GetLegalsPawnMoves(moves);
-//	if (moves.size() > 1)
-//	{
-//		std::array<int, 5> pawnDist{};
-//		for (std::size_t i = 0; i < moves.size(); ++i)
-//		{
-//			Game copy = *this;
-//			copy.m_players[myId].SetPosition(moves[i].GetPosition());
-//			pawnDist[i] = copy.AnalyzePlayerPath(myId).distance;
-//		}
-//
-//		// Place le coup de pion qui réduit le plus la distance en moves[0]
-//		for (std::size_t i = 0; i < moves.size() - 1; ++i)
-//		{
-//			std::size_t best = i;
-//			for (std::size_t j = i + 1; j < moves.size(); ++j)
-//			{
-//				if (pawnDist[j] < pawnDist[best]) best = j;
-//			}
-//			if (best != i)
-//			{
-//				std::swap(moves[i], moves[best]);
-//				std::swap(pawnDist[i], pawnDist[best]);
-//			}
-//		}
-//
-//		// Élimine les coups de pion qui reculent (distance strictement supérieure à la position actuelle)
-//		while (moves.size() > 1 && pawnDist[moves.size() - 1] > static_cast<int>(myPath.distance))
-//		{
-//			moves.pop_back();
-//		}
-//	}
-//	
-//	if (!PlayerCanUseWall(myId))
-//	{
-//		return;
-//	}
-//
-//	const std::size_t wallStartIdx = moves.size();
-//
-//	for (std::uint8_t position = 0; position < 64; ++position)
-//	{
-//		const std::uint64_t mask = 1ULL << position;
-//		const std::uint8_t x = position % 8;
-//		const std::uint8_t y = position / 8;
-//
-//		if ((oppPath.cutH & mask) != 0 && CanPlaceHWall(position))
-//		{
-//			m_hWallsPosition |= mask;
-//			const PathAnalysis newMe = AnalyzePlayerPath(myId);
-//			const PathAnalysis newOpp = AnalyzePlayerPath(oppId);
-//			m_hWallsPosition &= ~mask;
-//
-//			if (newMe.hasPath && newOpp.hasPath)
-//			{
-//				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
-//				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
-//
-//				if (oppGain >= 1 && myGain <= 0)
-//				{
-//					if (oppGain >= 2)
-//					{
-//						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::HorizontalWall, x, y });
-//					}
-//					else
-//					{
-//						moves.emplace_back(EMoveType::HorizontalWall, x, y);
-//					}
-//				}
-//			}
-//		}
-//		if ((oppPath.cutV & mask) != 0 && CanPlaceVWall(position))
-//		{
-//			m_vWallsPosition |= mask;
-//			const PathAnalysis newMe = AnalyzePlayerPath(myId);
-//			const PathAnalysis newOpp = AnalyzePlayerPath(oppId);
-//			m_vWallsPosition &= ~mask;
-//
-//			if (newMe.hasPath && newOpp.hasPath)
-//			{
-//				const int oppGain = static_cast<int>(newOpp.distance) - static_cast<int>(oppPath.distance);
-//				const int myGain = static_cast<int>(newMe.distance) - static_cast<int>(myPath.distance);
-//
-//				if (oppGain >= 1 && myGain <= 0)
-//				{
-//					if (oppGain >= 2)
-//					{
-//						moves.insert(moves.begin() + wallStartIdx, Move{ EMoveType::VerticalWall, x, y });
-//					}
-//					else
-//					{
-//						moves.emplace_back(EMoveType::VerticalWall, x, y);
-//					}
-//				}
-//			}
-//		}
-//	}
-//}
 
 void Game::GetCandidateMoves(std::vector<Move>& moves)
 {
@@ -576,32 +444,6 @@ PathAnalysis Game::AnalyzePlayerPath(std::uint8_t playerIndex) const noexcept
 	return info;
 }
 
-//void Game::GetLegalsWallsMoves(std::vector<Move>& moves)
-//{
-//	if (!PlayerCanUseWall(m_currentPlayerId))
-//	{
-//		return;
-//	}
-//
-//	for (std::uint8_t x = 0; x < 8; ++x)
-//	{
-//		for (std::uint8_t y = 0; y < 8; ++y)
-//		{
-//			const Move hMove = { EMoveType::HorizontalWall, x, y };
-//			if (CanPlaceHWall(hMove.GetPosition()) && WallCanBePlacable(hMove))
-//			{
-//				moves.emplace_back(EMoveType::HorizontalWall, x, y);
-//			}
-//
-//			const Move vMove = { EMoveType::VerticalWall, x, y };
-//			if (CanPlaceVWall(vMove.GetPosition()) && WallCanBePlacable(vMove))
-//			{
-//				moves.emplace_back(EMoveType::VerticalWall, x, y);
-//			}
-//		}
-//	}
-//}
-
 void Game::GetLegalsWallsMoves(std::vector<Move>& moves)
 {
 	if (!PlayerCanUseWall(m_currentPlayerId))
@@ -640,47 +482,6 @@ void Game::GetLegalsWallsMoves(std::vector<Move>& moves)
 			}
 		}
 	}
-}
-
-
-bool Game::IsValid(Move candidateMove) const noexcept
-{
-	const std::uint8_t indexPositionCandidateMove = candidateMove.GetPosition();
-	if (candidateMove.GetMoveType() == EMoveType::MovePawn)
-	{
-		return IsValidPawn(indexPositionCandidateMove);
-	}
-	else
-	{
-		return IsValidWall(candidateMove);
-	}
-}
-
-bool Game::HasHWall(std::uint8_t bitIndex) const noexcept
-{
-	if ((m_hWallsPosition & (1ULL << bitIndex)) != 0)
-	{
-		return true;
-	}
-	return false;
-}
-
-bool Game::HasVWall(std::uint8_t bitIndex) const noexcept
-{
-	if ((m_vWallsPosition & (1ULL << bitIndex)) != 0)
-	{
-		return true;
-	}
-	return false;
-}
-
-bool Game::HasPawn(std::uint8_t positionIndex) const noexcept
-{
-	if (positionIndex == m_players[0].GetIndexPosition() || positionIndex == m_players[1].GetIndexPosition())
-	{
-		return true;
-	}
-	return false;
 }
 
 bool Game::IsBlocked(std::uint8_t position, EDirection direction) const noexcept

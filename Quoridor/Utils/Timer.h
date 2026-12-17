@@ -6,10 +6,12 @@
 #include <cstdint>
 #include <chrono>
 
+// CLASSE DE TIME, À UTILISER AVEC SES MACRO !
 class Timer
 {
 public:
 	Timer() = delete;
+
 
 	using Clock = std::chrono::steady_clock;
 
