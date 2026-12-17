@@ -89,9 +89,6 @@ class Game
 public:
 	Game() = default;
 
-	[[nodiscard]] const inline Cell GetPlayer1() const noexcept	{ return m_players[0];}
-	[[nodiscard]] const inline Cell GetPlayer2() const noexcept { return m_players[1]; }
-	[[nodiscard]] const inline std::array<Cell,2> GetPlayers() const noexcept { return m_players; }
 
 	[[nodiscard]] bool HasPlayerWon(std::uint8_t playerId) const noexcept { return playerId == 0 ? m_players[0].GetY() == 8 : m_players[1].GetY() == 0; };
 
@@ -113,8 +110,8 @@ public:
 
 	bool MakeMove(Move newMove) noexcept;
 
-	[[nodiscard]] std::vector<Move> GetLegalsMoves(); 
-	void GetLegalsMoves(std::vector<Move>& moves);
+	//[[nodiscard]] std::vector<Move> GetLegalsMoves(); 
+	//void GetLegalsMoves(std::vector<Move>& moves);
 	void GetCandidateMoves(std::vector<Move>& moves);
 	void GetLegalsPawnMoves(std::vector<Move>& moves) const;
 	std::uint8_t GetWallsLeft(std::uint8_t playerId) const noexcept { return m_wallsLeft[playerId]; }

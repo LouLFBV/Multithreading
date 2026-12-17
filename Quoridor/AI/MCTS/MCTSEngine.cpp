@@ -34,10 +34,10 @@ void MCTSEngine::Initialize(const Game& game)
 		root_->parent = nullptr;
 		root_->player_ = 1 - game_.GetCurrentPlayerId();
 		game_.GetCandidateMoves(root_->possibleMoves_);
-		if (root_->possibleMoves_.empty())
-		{
-			game_.GetLegalsMoves(root_->possibleMoves_);
-		}
+		//if (root_->possibleMoves_.empty())
+		//{
+		//	game_.GetLegalsMoves(root_->possibleMoves_);
+		//}
 	}
 }
 
@@ -229,10 +229,10 @@ Node* MCTSEngine::Expansion(Node* leaf, Game& localGame, ThreadArena& arena)
 		if (leaf->possibleMoves_.empty())
 		{
 			localGame.GetCandidateMoves(leaf->possibleMoves_);
-			if (leaf->possibleMoves_.empty())
-			{
-				localGame.GetLegalsMoves(leaf->possibleMoves_);
-			}
+			//if (leaf->possibleMoves_.empty())
+			//{
+			//	localGame.GetLegalsMoves(leaf->possibleMoves_);
+			//}
 		}
 
 		size_t count = leaf->possibleMoves_.size();

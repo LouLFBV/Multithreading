@@ -95,21 +95,21 @@ bool Game::MakeMove(Move newMove) noexcept
 	return true;
 }
 
-std::vector<Move> Game::GetLegalsMoves()
-{
-	std::vector<Move> legalsMoves;
-
-	GetLegalsMoves(legalsMoves);
-
-	return legalsMoves;
-}
-
-void Game::GetLegalsMoves(std::vector<Move>& moves)
-{
-	moves.clear();
-	GetLegalsPawnMoves(moves);
-	GetLegalsWallsMoves(moves);
-}
+//std::vector<Move> Game::GetLegalsMoves()
+//{
+//	std::vector<Move> legalsMoves;
+//
+//	GetLegalsMoves(legalsMoves);
+//
+//	return legalsMoves;
+//}
+//
+//void Game::GetLegalsMoves(std::vector<Move>& moves)
+//{
+//	moves.clear();
+//	GetLegalsPawnMoves(moves);
+//	GetLegalsWallsMoves(moves);
+//}
 
 void Game::GetCandidateMoves(std::vector<Move>& moves)
 {
@@ -549,7 +549,7 @@ bool Game::HasPath(std::uint8_t playerIndex) const noexcept
 		return true;
 	}
 
-	std::array<bool, 81> visited{}; // remplacer par un uint128_t ou bitset
+	std::array<bool, 81> visited{}; // remplacer par un bitset
 	std::array<std::uint8_t, 81> queue{};
 	std::uint8_t head = 0;
 	std::uint8_t tail = 0;
